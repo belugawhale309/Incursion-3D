@@ -1,5 +1,5 @@
 'use strict';
-importScripts('space.js','gravity.js','atlas.js','dynamics.js','realms.js','planet-gl.js','light.js','nova.js','capture.js');
+importScripts('space.js?v=0d3fecd41ebf','gravity.js?v=0d3fecd41ebf','atlas.js?v=0d3fecd41ebf','dynamics.js?v=0d3fecd41ebf','realms.js?v=0d3fecd41ebf','planet-gl.js?v=0d3fecd41ebf','light.js?v=0d3fecd41ebf','nova.js?v=0d3fecd41ebf','capture.js?v=0d3fecd41ebf');
 let screen,renderer,context,activeJob=0;
 onmessage=async ({data})=>{
  try{
