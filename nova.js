@@ -1,6 +1,57 @@
 'use strict';
-// A deterministic emission field. The accretion disk uses a projected thin
-// plane and approximate secondary images, not a relativistic ray solution.
+// Distant observer in Schwarzschild spacetime. Lengths in GM/c².
+// Each pixel selects a ray plane. In that plane u=1/r, u''=3u²-u,
+// u(0)=0 and u'(0)=1/b for image-plane impact parameter b.
+// Integrate once per impact parameter, sample at successive disk crossings.
+const DiskRays=(()=>{
+ const critical=3*Math.sqrt(3),stride=2049,steps=192;
+ let table;
+ function build(){
+  const rays=new Float32Array(stride*(3*steps+1)),h=PI/steps;
+  const acceleration=x=>x*(3*x-1);
+  for(let i=1;i<stride;i++){
+   // Denser sampling around the unstable circular photon orbit.
+   const b=i<=512?i/128:i<=1536?4+(i-512)/512:6+(i-1536)/16;
+   let u=0,v=1/b;
+   for(let j=1;j<=steps*3;j++){
+    const a=acceleration(u),v2=v+h*a/2,a2=acceleration(u+h*v/2);
+    const v3=v+h*a2/2,a3=acceleration(u+h*v2/2);
+    const v4=v+h*a3,a4=acceleration(u+h*v3);
+    u+=h*(v+2*v2+2*v3+v4)/6;
+    v+=h*(a+2*a2+2*a3+a4)/6;
+    if(u<=0)break;
+    if(u>=.5){
+     // Continue with horizon sentinel so interpolation never invents a disk.
+     for(;j<=steps*3;j++)rays[j*stride+i]=.5;
+     break
+    }
+    rays[j*stride+i]=u
+   }
+  }
+  return rays
+ }
+ function radius(b,phi){
+  if(!(b>=.0625&&b<38&&phi>=0&&phi<3*PI))return 0;
+  const A=table||(table=build());
+  let x=b<4?b*128:b<6?512+(b-4)*512:1536+(b-6)*16,y=phi*(steps/PI);
+  const i=floor(x),j=floor(y),k=j*stride+i;
+  x-=i;y-=j;
+  const u=mix(mix(A[k],A[k+1],x),mix(A[k+stride],A[k+stride+1],x),y);
+  return u>1/36&&u<=1/6?1/u:0
+ }
+ // Optical disk is truncated at the Schwarzschild ISCO, r=6.
+ function hit(b,phi){
+  let d=radius(b,phi);
+  if(d||b<=critical||b>15)return d;
+  d=radius(b,phi+PI);
+  return d?-d:b<5.52?radius(b,phi+TAU):0
+ }
+ function angular(mass,distance){
+  // Nominal solar GM in km³/s², Mpc in km. Result in microarcseconds.
+  return 2*critical*mass*1e9*1.3271244e11/(299792.458**2*distance*3.08567758149e19)*206264806247.1
+ }
+ return {critical,radius,hit,angular}
+})();
 function createNova(sky,volume,field,renderPlanet,rocks){
  const rocksRng=rng(753);
  const belt=Array.from({length:330},(_,i)=>[1.42+.22*rocksRng(),rocksRng()*TAU,.32+.04*rocksRng(),.0015+.014*rocksRng()**3,i%18]);
@@ -22,54 +73,80 @@ function createNova(sky,volume,field,renderPlanet,rocks){
   const image=tc.createImageData(n,n);fn(image.data,n);tc.putImageData(image,0,0);
   c.drawImage(tile,x-r,y-r,r*2,r*2);
  }
+ // CPU path shared by workers, the offline fallback and tiled photographs.
+ // @param {number} r Display radius in scene pixels. Each hole is independent.
  function blackHole(c,v,b,p,r,opts,active){
-  let cold=b.cold,ghost=b.kind==='quiet',lum=ghost?.09:active;
+  const cold=b.cold,ghost=b.kind==='quiet',lum=ghost?.055:active;
   const ax=unit(cold?[.36,.87,-.39]:[-.23,.95,.205]);
-  const co=clamp(abs(dot(ax,v.look)),.078,.99);
-  const angle=atan2(dot(ax,v.right),dot(ax,v.up));
-  const size=1.39*r;
-  c.save();c.translate(p.x,p.y);c.rotate(angle);
-  c.globalCompositeOperation='lighter';
-  radial(c,0,0,size*1.64,cold?blueGlow:warmGlow,.38*lum);
-  c.globalCompositeOperation='source-over';
-  let n=clamp(Math.ceil(size*2.1),60,[244,544,opts.compact?1450:2400][opts.quality]);
-  let rot=opts.time*30,tilt=sqrt(1-co*co);
-  sprite(c,0,0,size,n,(A,N)=>{
-   for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k+=4){
-    let x=((i+.5)/N-.5)*2.8,y=((j+.5)/N-.5)*2.8;
-    let h=sqrt(x*x+y*y),sh=.286;
-    if(h>1.4)continue;
-    if(h<sh-.002){A[k+3]=255;continue}
-    let back=y<0,az=fastAtan(y,x);
-    // Light from the far side is bent over and under the silhouette.
-    let yy=y+(back?.426:-.017)*tilt*exp(-2.7*x*x);
-    let rr=sqrt(x*x+yy*yy/(co*co));
-    let rings=noise(82*rr+sin(az)*.21,4*az-rot),g=0;
-    if(rr<1.34){
-     let a=fastAtan(yy/co,x),q=2.2*rr+rot*.39/(rr+.18);
-     let w=fb(31*rr+.8*sin(3*a+q),cos(a+q)*2.1+sin(a+q)*3.6);
-     let dust=noise(135*rr+.43*sin(6*a+q),cos(a+q)*8.4);
-     let ramp=step(.18,.36,rr)*(1-step(.52,1.33,rr));
-     g=ramp*(.21+1.28*w*w+.62*dust+.24*rings)*pow(.43/(.04+rr),1.24);
+  const viewCos=-dot(ax,v.look),co=clamp(abs(viewCos),.012,1),tilt=sqrt(1-co*co);
+  const angle=atan2(dot(ax,v.right),dot(ax,v.up)),C=cos(angle),S=sin(angle);
+  const flat=opts.mode==='encounter'&&opts.scale==='jets'&&opts.straight;
+  const rg=r/17,outer=rg*38;
+  if(!(rg>0&&Number.isFinite(rg)))return;
+  // Limit shading to the visible band. Align sample centers for tiled PNGs.
+  const yStart=c.band?.y||0,top=max(yStart,floor(p.y-outer)),left=max(0,floor(p.x-outer));
+  const W=min(v.w,Math.ceil(p.x+outer))-left,H=min(yStart+c.canvas.height,Math.ceil(p.y+outer))-top;
+  if(W<=0||H<=0)return;
+  const scale=opts.live?min(1,[368,570,820][opts.quality]/max(W,H)):1;
+  const w=Math.ceil(W*scale),h=Math.ceil(H*scale);
+  if(tile.width!==w||tile.height!==h){tile.width=w;tile.height=h}
+  const im=tc.createImageData(w,h),A=im.data,phase=opts.time*740,px=W/(w*rg);
+  const north=unit(cross(ax,[0,0,1])),east=cross(ax,north);
+  const roll=atan2(dot(east,v.look),dot(north,v.look));
+  for(let j=0,k=0;j<h;j++){
+   const dy=(top+(j+.5)*H/h-p.y)/rg;
+   for(let i=0;i<w;i++,k+=4){
+    const dx=(left+(i+.5)*W/w-p.x)/rg,x=C*dx+S*dy,y=(C*dy-S*dx)*(viewCos<0?-1:1);
+    const B=sqrt(x*x+y*y);
+    if(B>=38)continue;
+    const edge=flat?2:DiskRays.critical;
+    const phi=atan2(co*B,tilt*y);
+    let D=flat?sqrt(x*x+y*y/(co*co)):DiskRays.hit(B,phi);
+    const d=abs(D),inside=B<edge;
+    let power=0,temp=0;
+    if(d>=6&&d<36&&(!flat||!inside||y>0)){
+     const inv=1/sqrt(d),omega=inv*inv*inv;
+     const g=sqrt(1-3/d)/(1+x*tilt*omega);
+     const a=atan2(y,co*x)*(viewCos<0?-1:1)+(D<0?PI:0)+roll;
+     // Advect a textured annulus with the circular geodesic angular velocity.
+     const l=Math.log(d/6),t=a+phase*omega;
+     const swirl=fb(l*8+sin(t)*3.1,cos(t)*6+sin(t*2));
+     const z=l*31+2.6*swirl+.64*sin(2*t+6*l)+.28*sin(5*t-11*l);
+     const cloud=fb(z*.21,2.8*cos(t)+1.4*sin(2*t+l));
+     const lane=noise(z+3.2*cloud,5*sin(t)+1.4*cos(t*2));
+     const grain=noise(z*4.7+2*lane,13*cos(t)+8*sin(3*t));
+     const fine=noise(z*9+grain,37*sin(t)+23*cos(5*t));
+     const heat=step(6,6.85,d)*(1-step(24,36,d))*pow(7.3/d,2.65);
+     const flux=heat*(.24+cloud*cloud*3.8)*(.14+1.05*lane*lane+.46*grain+.54*fine)*(.12+1.96*swirl);
+     power=flux*g*g*g*(D<0?.47:1)*2.8;
+     temp=clamp(heat*.71*g+.41*cloud+.14*grain);
     }
-    let a=exp(-abs(h-.308-.04*tilt*abs(sin(az)))*38);
-    g+=a*(.22+.73*noise(h*92,3*sin(az)+rot))*(.4+.59*tilt);
-    const rim=exp(-abs(h-.295)*179);
-    g+=.97*rim+.26*exp(-abs(h-.297)*15);
-    g*=lum*(1.38-.92*tilt*x/max(.12,h));
-    g*=step(.283,.300,h);
-    const m=1-exp(-g*4.1),opacity=max(m,1-step(sh,sh+.036,h));
-    if(opacity<.004)continue;
-    let w=1/opacity;
-    A[k]=(1-exp(-(cold?1.04:4.8)*g))*255*w;
-    A[k+1]=(1-exp(-(cold?1.74:1.56)*g))*255*w;
-    A[k+2]=(1-exp(-(cold?4.8:.54)*g))*255*w;
-    A[k+3]=opacity*255;
+    // Photographic bloom. No luminosity is assigned to the horizon.
+    const delta=abs(B-edge),width=max(.044,px*.5);
+    if(!flat){
+     power+=.14*exp(-delta*1.57)+.92*exp(-delta/width)*min(1,.12/width);
+     power+=.082*exp(-delta*.33);
+    }
+    power+=.25*exp(-abs(y)*1.74)*exp(-B*.079)*step(1.1,5,B);
+    if(B>3){
+     const veil=abs(y)/max(.32,co*(B+4));
+     power+=.12*exp(-veil*.91)*step(28,5,B)*step(3,6,B);
+     const arc=B-(7.5-1.9*tilt*clamp(y/B,-1,1));
+     if(!flat)power+=.105*exp(-.25*arc*arc)*(.92-.53*tilt*x/B);
+    }
+    power*=lum*(1-step(34,38,B));
+    if(power<.001&&!inside)continue;
+    const hot=power*(1.23+.46*temp);
+    const red=1-exp(-hot*2.05),green=1-exp(-hot*(.62+.52*temp)),blue=1-exp(-hot*(.26+.39*temp));
+    const opacity=inside?1:max(red,.93*step(36,10,d)*(d>=6&&d<36?step(6,8,d):0));
+    const m=255/max(.0001,opacity);
+    A[k]=(cold?blue:red)*m;A[k+1]=green*m;A[k+2]=(cold?red:blue)*m;
+    A[k+3]=255*opacity
    }
-  });
-  c.globalCompositeOperation='lighter';
-  if(!ghost){c.scale(1,.045);radial(c,-r*.56,0,r*1.16,cold?blueGlow:warmGlow,.43*lum)}
-  c.restore();
+  }
+  tc.putImageData(im,0,0);
+  c.save();c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  c.drawImage(tile,left,top,W,H);c.restore();
  }
  function star(c,v,b,p,r,opts){
   const hot=b.kind==='blue',red=b.kind==='red',glow=hot?blueGlow:red?warmGlow:pale;
@@ -354,6 +431,8 @@ function createNova(sky,volume,field,renderPlanet,rocks){
   const f=Atlas.construct(opts),v=Atlas.camera(f,opts,w,h),targets=[],queue=[];
   c.globalCompositeOperation='source-over';c.globalAlpha=1;sky(c,v);
   drawStars(c,f,v,opts);
+  const nuclear=opts.target===15||opts.target===16;
+  if(nuclear){c.save();c.globalAlpha=opts.blend*.66;c.fillStyle='#030513';c.fillRect(0,0,w,h);c.restore()}
   const fade=1-.74*step(32,2200,f.a);
   const system=!f.path&&(opts.target===22||opts.target>=26);
   if(system||v.project(Atlas.find(f,22).pos).k>90){
@@ -382,7 +461,7 @@ function createNova(sky,volume,field,renderPlanet,rocks){
   const subject=queue.find(x=>x.b.id===lock);
   queue.sort((a,b)=>b.p.z-a.p.z);
   for(let {b,p,r} of queue){
-   if(subject&&b.id!==lock&&p.z<subject.p.z&&opts.blend>.65){
+   if(subject&&b.id!==lock&&!(nuclear&&b.id<=16)&&p.z<subject.p.z&&opts.blend>.65){
     const d=Math.hypot(p.x-subject.p.x,p.y-subject.p.y);
     if(d<.68*subject.r+1.32*r)continue;
    }
@@ -396,6 +475,22 @@ function createNova(sky,volume,field,renderPlanet,rocks){
    c.restore();
   }
   if(f.path)showPath(c,f,v,opts);
+  if(!opts.stall&&opts.time>=.73&&opts.time<.787&&(nuclear||opts.target<0)){
+   // Schematic plus-polarization contours, stretched in time for viewing.
+   const source=v.project(f.origin),elapsed=(opts.time-.73)/.057;
+   c.save();c.globalCompositeOperation='lighter';
+   for(let n=0;n<5;n++){
+    const u=elapsed-n*.097;
+    if(u<0)continue;
+    const strain=.13*sin(u*24-n)*exp(-3*u);
+    const R=(.085+u*.96)*min(w,h);
+    c.beginPath();c.ellipse(source.x,source.y,R*(1+strain),R*(1-strain),.27,0,TAU);
+    c.strokeStyle='#9edbff';c.lineWidth=max(1,h/717);
+    c.globalAlpha=.47*step(0,.04,u)*(1-step(.1,.61,u));c.stroke();
+    c.lineWidth*=5;c.globalAlpha*=.16;c.stroke()
+   }
+   c.restore()
+  }
   c.save();c.globalCompositeOperation='source-over';
   let shade=c.createRadialGradient(w/2,h*.44,min(w,h)*.31,w/2,h*.5,max(w,h)*.62);
   shade.addColorStop(0,'#02040d00');shade.addColorStop(1,'#00030db8');

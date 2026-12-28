@@ -432,7 +432,10 @@ function showNotes(audio=false){
  phase[1]+' '+knowledge.limits[k];
  $('studyTitle').textContent=audio?'Space audio':phase[0];
  $('fieldNote').hidden=false;$('measurement').hidden=audio;
- if(!audio) Laboratory.render($('measurement'),k,state.time);
+ if(!audio){
+  Laboratory.render($('measurement'),k,state.time);
+  if(k==='jets')lensLab($('measurement'))
+ }
  $('studyModel').textContent=note;$('studies').replaceChildren();
  for(const [title,url,desc] of rows){
   const p=document.createElement('p'),a=document.createElement('a');
@@ -441,10 +444,34 @@ function showNotes(audio=false){
  }
  popup();$('science').showModal();$('science').scrollTop=0
 }
+function mergerView(){
+ setMode('future');state.stall=false;$('stall').value='off';
+ setTime(.638);visitObject(15);state.blend=travel=1;recenter();updateUI();change()
+}
+function lensLab(root){
+ const panel=document.createElement('section');
+ panel.innerHTML=`<h3 class="recordTitle">How large would M87* look?</h3>
+ <div class="dataChart"><label for="massM87">Mass in billions of Suns</label>
+ <output class="readings" for="massM87"></output>
+ <input class="labInput" id="massM87" type="range" min="3" max="10" step=".1" value="6.5">
+ <div class="caption">EHT radio ring · 42 ± 3 microarcseconds</div></div>
+ <p class="obsNote">Adjust the mass at a fixed distance of 16.8 million parsecs. The calculation gives the diameter of the critical curve for a nonspinning black hole. The measured ring traces hot plasma and can differ in size. The starting mass comes from the same EHT analysis.</p>
+ <div class="lensActions"><button>Edge view</button><button>Polar view</button><button>Binary merger</button></div>`;
+ const slider=panel.querySelector('input'),read=panel.querySelector('output');
+ slider.oninput=()=>{read.textContent=(+slider.value).toFixed(1)+' billion  ·  '+DiskRays.angular(+slider.value,16.8).toFixed(1)+' µas across'};
+ slider.oninput();
+ panel.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
+  $('science').close();play(false);
+  if(i===2){mergerView();return}
+  state.straight=false;pickShot(1);setTime(.319);
+  if(i===1){state.pitch=1.40;state.yaw=-.76;state.zoom=.68;change()}
+ });
+ root.prepend(panel);
+}
 function enterRealm(k){
  pulser.silence();playing=false;stopTrip();popup();novaHold=0;rate=1;guided=holdAtTails=false;
  if(k==='galaxies'){state.time=.28;setMode('orbit');return}
- Object.assign(state,{mode:'encounter',scale:k,time:Realms.scenarios[k].start,shot:0,focus:-1,inspect:-1,target:-1,from:-1,compare:false,trackPath:false,blend:1,vectors:false});
+ Object.assign(state,{mode:'encounter',scale:k,straight:false,time:Realms.scenarios[k].start,shot:0,focus:-1,inspect:-1,target:-1,from:-1,compare:false,trackPath:false,blend:1,vectors:false});
  $('hover').hidden=true;lastUi=sceneKey='';recenter();updateUI();drawLabels()
 }
 function lookAt(id,fromList=false){
@@ -461,6 +488,7 @@ function lookAt(id,fromList=false){
 function pickShot(i){
  pulser.cancel();
  popup();state.inspect=-1;state.shot=i;
+ if(i===1&&state.scale==='jets'&&state.time>.79){state.time=.319;playing=false}
  if(i===1&&state.scale==='planets'&&(state.time<.2||state.time>.47)){state.time=.363;playing=false}
  if(i===3){
   if(state.scale==='planets'&&state.time<.7)state.time=.884;
@@ -476,7 +504,7 @@ function refreshRealms(){
  $('objectCard').hidden=!open;$('jetLink').hidden=!(future()&&[15,16].includes(state.target));
  pulser.sync(state,playing||touring()&&!tripPaused);
  const instant=is?chapter():-1;
- const nameKey=[k,instant,state.shot,sel,state.vectors,markers,is&&state.time>.699,is&&state.time>.86,is&&state.time>.819,state.mode,is&&sel>=30?objectsHere().find(b=>b.id===sel)?.name:''].join('/');
+ const nameKey=[k,instant,state.shot,sel,state.straight,state.vectors,markers,is&&state.time>.699,is&&state.time>.86,is&&state.time>.819,state.mode,is&&sel>=30?objectsHere().find(b=>b.id===sel)?.name:''].join('/');
  if(sceneKey===nameKey)return;
  sceneKey=nameKey;
  for(const el of worlds)el.setAttribute('aria-pressed',String(el.dataset.world===k));
@@ -485,11 +513,12 @@ function refreshRealms(){
  const cfg=scenario();
  $('realmTitle').textContent=cfg.title;
  $('phaseName').textContent=cfg.phases[instant][0];
- $('basis').textContent=k==='universes'?'Speculative · Cluster analogy':k==='jets'?'Illustration · Black hole feedback':'Gravity model · Illustrative surfaces';
+ $('basis').textContent=k==='universes'?'Speculative · Cluster analogy':k==='jets'?(state.straight?'Straight rays · Comparison':'Schwarzschild lens · Model'):'Gravity model · Illustrative surfaces';
  $('report').setAttribute('aria-label','Research · '+cfg.title+' · '+cfg.phases[instant][0]);
  $('features').replaceChildren();
  for(const i of cfg.ids)$('features').append(labels.get(i));
  $('vectors').hidden=k==='jets';
+ $('lensing').hidden=k!=='jets';$('lensing').setAttribute('aria-pressed',String(!state.straight));
  $('vectors').setAttribute('aria-pressed',String(state.vectors));
  $('newLabels').setAttribute('aria-pressed',String(markers));
  shots.forEach((b,i)=>{
@@ -530,6 +559,10 @@ function wireRealms(){
   else{setTime(next[1]);pulser.queue(state,0,true)}
  };
  $('newLabels').onclick=()=>{markers=!markers;updateUI();drawLabels()};
+ $('lensing').onclick=()=>{
+  state.straight=!state.straight;updateUI();change();
+  toast(state.straight?'Straight rays · Same disk and camera':'Light bends around the black hole',1900)
+ };
  $('vectors').onclick=()=>{state.vectors=!state.vectors;updateUI();change();if(state.vectors)toast(state.time>.77?'Center forces fade as the bodies combine.':'Net pull at each center · Lengths compressed.',2600)}
 }
 
@@ -540,7 +573,7 @@ function drawAtlasLabels(){
  const top=$('views').getBoundingClientRect().bottom+6,bot=$('bottom').getBoundingClientRect().top-6;
  const occupied=[$('era'),$('lens'),$('inspector'),$('scales'),$('objectCard'),$('phaseInfo')].filter(n=>!n.hidden).map(n=>n.getBoundingClientRect());
  const disks=special()&&state.scale==='planets'?lastFrame.targets.filter(b=>b.id>=30&&b.id<=32).map(toCss):[];
- const ordered=lastFrame.targets.filter(b=>special()?scenario().ids.includes(b.id)&&b.id!==state.inspect:b.id<30&&(!state.trackPath||b.id===15)&&b.id>=15&&b.id!==state.target&&!(b.id===15&&state.target===16&&Atlas.joinedAt(state.time,state.stall)));
+ const ordered=lastFrame.targets.filter(b=>special()?scenario().ids.includes(b.id)&&b.id!==state.inspect&&!(state.shot===1&&b.id===50):b.id<30&&(!state.trackPath||b.id===15)&&b.id>=15&&b.id!==state.target&&!(b.id===15&&state.target===16&&Atlas.joinedAt(state.time,state.stall)));
  ordered.sort((a,b)=>a.id-b.id);
  let count=0;
  for(let b of ordered){
@@ -1035,6 +1068,8 @@ function setup(){
    }
    if(shown!=='layers')popup('layers');$('settings').scrollTop=0;return
   }
+  if(loc==='blackhole'){enterRealm('jets');pickShot(1);setTime(.319);return}
+  if(loc==='binary'){mergerView();return}
   if(['planets','jets','universes','galaxies'].includes(loc)){enterRealm(loc);return}
   if(['future','voyage','remnant','holes','supernova','observations','homeward','wayfarer','nebula','halo'].includes(loc)){
    state.time=.388;setMode('future');setTime(.388);

@@ -791,3 +791,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
  #previewRow{gap:5px}
  #pulseWave{gap:1px}
 }
+.lensActions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+.lensActions button{border-radius:22px;min-height:44px;flex:auto;padding:0 11px;background:#ffc68515;border:1px solid #ffd19761;color:#ffe0b5;font-size:.85rem}
+.lensActions button:hover,.lensActions button:focus-visible{background:#ffc68530}
+#massM87{height:44px}

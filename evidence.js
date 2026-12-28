@@ -31,6 +31,10 @@ const FieldGuide=(()=>{
  ['Feeney et al. · Testing eternal inflation','https://arxiv.org/abs/1012.1995','A search for possible collision signatures in WMAP microwave background data did not warrant adding bubble collisions to the standard cosmological model.'],
  ['NASA / Chandra · A clash of clusters','https://science.nasa.gov/missions/chandra/a-clash-of-clusters/','X-rays trace hot gas in real colliding clusters. The gas provides a visual analogy for the glowing interface in this speculative scene.']],
  jets:[
+ ['View the actual M87* radio image · ESO / EHT','https://www.eso.org/public/images/eso1907a/','Compare the reconstructed 2017 observations with the illustrated disk. The viewing angle, wavelength and emitting gas all influence what we see.'],
+ ['Event Horizon Telescope · M87*','https://arxiv.org/abs/1906.11243','A global array of ground-based radio telescopes measured a bright ring. The golden disk here is a simulated close view.'],
+ ['Gralla, Holz & Wald · Lensed disks','https://arxiv.org/abs/1906.00873','Light from the far side can reach us along more than one path. Rotate toward the equator and compare the arcs with Lensing off.'],
+ ['James, von Tunzelmann, Franklin & Thorne · Interstellar','https://arxiv.org/abs/1502.03808','The film traced bundles of rays around a spinning Kerr black hole. This model traces individual rays around a nonspinning hole with orbiting gas.'],
  ['NASA · Anatomy of a black hole','https://science.nasa.gov/universe/black-holes/anatomy/','The inflowing disk is outside the horizon. Powerful particle jets occur in only some systems.'],
  ['NASA / Swift · A disrupted star','https://science.nasa.gov/svs/nasas-swift-satellite-spots-black-hole-devouring-a-star/','Swift observed a luminous transient interpreted as the tidal disruption of a star with a jet directed toward us.'],
  ['Hubble · Henize 2-10','https://science.nasa.gov/missions/hubble/hubble-finds-a-black-hole-igniting-star-formation-in-a-dwarf-galaxy/','Hubble linked a black hole outflow in a dwarf galaxy to a nearby star-forming region. Conditions there were favorable for gas compression.']]
@@ -38,7 +42,7 @@ const FieldGuide=(()=>{
  const limits={
   planets:'A leapfrog integrator follows three softened point masses until their spherical contact radii touch. Each inelastic merger conserves mass and linear momentum in that model. The shape, waves, melt, ejecta and moon are visual approximations. The model does not solve fluid dynamics or track debris mass separately. The clock changes scale. This rare alignment is invented.',
   universes:'Speculative view. No known force law connects separate universes. Three softened gravitational centers, damping, expanding shells, rotating galaxies and visual shock fronts illustrate an analogy with cluster encounters. They do not predict a real cosmological event.',
-  jets:'A visual sequence across different lengths and eras. The dark silhouette, lensing, stream, plasma and cluster are illustrations. The rocky body is hypothetical. Disruption, jet formation and star birth are separate processes, with no guaranteed sequence.'
+  jets:'A visual sequence across different lengths and eras. The disk uses calculated Schwarzschild light paths. Texture, color, glow, jet launch, debris motion and star birth are illustrative. The rocky body is hypothetical. Disruption, jet formation and star birth are separate processes, with no guaranteed sequence.'
  };
  const objects={
   30:['Thalassa','Ocean planet',.362,'Close to Nival, look along the blue limb for two bulges and bands of foam. After contact the ocean is heated, vaporized and partly lost.'],

@@ -5,7 +5,7 @@ const Realms=(()=>{
  const scenarios={
   planets:{title:'Three worlds',start:.365,phases:[['Approach',0],['Tidal rise',.31],['First impact',.42],['Second impact',.66],['Aftermath',1]],shots:['Orbit','Ocean skim','Flyby','Debris'],events:[.42,.66],length:42,ids:[30,31,32,33,34]},
   universes:{title:'Bubble universes',start:.385,phases:[['Approach',0],['Overlap',.376],['Shock front',.528],['Mixing',.71],['Aftermath',1]],shots:['Orbit','Boundary','Flyby','Deep field'],events:[.376,.528,.71],length:52,ids:[40,41,42,43,44]},
-  jets:{title:'Jets & star birth',start:.49,phases:[['Infall',0],['Disruption',.19],['Twin jets',.43],['Star birth',.73],['Host galaxy',1]],shots:['Orbit','Accretion','Flyby','Nursery'],events:[.19,.43,.73],length:46,ids:[50,51,52,53,54]}
+  jets:{title:'Black holes',start:.49,phases:[['Infall',0],['Disruption',.19],['Twin jets',.43],['Star birth',.73],['Host galaxy',1]],shots:['Orbit','Accretion','Flyby','Nursery'],events:[.19,.43,.73],length:46,ids:[50,51,52,53,54]}
  };
  function accelerate(a,g=1,soft=.02){
   a.forEach(b=>b.force=[0,0,0]);
@@ -126,12 +126,12 @@ const Realms=(()=>{
  }
  const axis=unit([-.23,.95,.205]);
  function jets(t){
-  const galaxy=step(.794,1,t),w=step(0,.318,t),a=w*3.96-.15;
+  const galaxy=step(.794,1,t),w=step(.083,.318,t),a=w*3.96-.15;
   const feed=[-5.86*(1-w)-1.9*cos(a),1.92*(1-w)-.29*cos(a),2.24*sin(a)];
   const list=[item(50,origin,2.5,'Accretion disk','#ffd2a1')];
   if(t<.314)list.push(item(51,feed,.66*(1-step(.14,.32,t))+.035,'Stripped star','#ffe1a5'));
   if(t<.278)list.push(item(52,[4.77*(1-t/.29)+1.1,-1.24+3.2*t,1.3],.34*(1-.88*step(.19,.278,t)),'Rocky planet','#b6dbff'));
-  if(t>.328)list.push(item(53,mul(axis,3.44),.74,'Plasma jet','#8de8ff'));
+  if(t>.38&&t<.88)list.push(item(53,mul(axis,3.44),.74,'Plasma jet','#8de8ff'));
   list.push(item(54,mul(axis,-5.24),1.42,t<.699?'Molecular gas':'Young cluster','#ffb6da'));
   return {center:origin,focus:origin,list,range:22+40*galaxy,axis,feed,galaxy}
  }
@@ -147,8 +147,8 @@ const Realms=(()=>{
   }
   if(shot===1){
    focus=planet?add(f.center,[-.91,1.53,.49]):f.center;
-   range=planet?6.65:jet?10.8:16.5;
-   yaw+=planet?.23:jet?.31:.64;pitch+=planet?.08:jet?.2:.22;
+   range=planet?6.65:jet?7.4+1.4*portrait:16.5;
+   yaw+=planet?.23:jet?-.08:.64;pitch+=planet?.08:jet?-.147:.22;
   }
   if(shot===3){
    focus=planet?add(f.center,[-2.17,.72,0]):jet?mul(axis,-5.24):f.gals[10].pos;
@@ -164,7 +164,7 @@ const Realms=(()=>{
   pitch=clamp(pitch,-1.52,1.52);
   const dir=[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)],d=max(planet?2.97:2,range/pow(o.zoom,.66)),eye=add(focus,mul(dir,d)),look=mul(dir,-1);
   // Roll the wide scene into the long axis of a phone, keeping the left controls clear.
-  const roll=portrait*(o.inspect>=30||shot!==0||jet?0:planet?.59:.68);
+  const roll=jet&&shot===1?.245:portrait*(o.inspect>=30||shot!==0||jet?0:planet?.59:.68);
   const side=unit(cross(look,UP)),right=add(mul(side,cos(roll)),mul(cross(side,look),sin(roll))),up=cross(right,look);
   const focal=min(h*1.20,w*(jet?1.26:1+.19*roll))*pow(o.zoom,.34);
   const pad=o.inspect>=30&&o.panel!==false;
