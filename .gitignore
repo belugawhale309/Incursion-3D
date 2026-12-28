@@ -1,7 +1,0 @@
-.DS_Store
-*.rgb
-*.log
-node_modules/
-xcuserdata/
-DerivedData/
-*.xcuserstate
