@@ -26,3 +26,13 @@ with TemporaryDirectory() as tmp:
     dest.write_bytes(data)
     (root/'Incursion-Glass-Cinema.html').write_bytes(data)
     print('Glass HTML Studio document built.', dest.name, dest.stat().st_size, 'bytes')
+
+# Give cached pages a consistent generation of main and worker modules.
+# The packer strips the suffixes before embedding, so another build is stable.
+def stamp(text):
+    return re.sub(r'([\w.-]+\.(?:js|css|txt))(?:\?v=[0-9a-f]+)?(?=["\x27])',
+                  lambda m: m[1] + '?v=' + digest[:12], text)
+
+for filename in ('index.html', 'worker.js', 'app.js'):
+    path = dest.parent / filename
+    path.write_text(stamp(path.read_text()))

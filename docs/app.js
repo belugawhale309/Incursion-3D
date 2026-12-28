@@ -1105,7 +1105,7 @@ function setup(){
  window.addEventListener('hashchange',visit);
  if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof createImageBitmap==='function'){
   try{
-   worker=new Worker('worker.js');
+   worker=new Worker('worker.js?v=0d3fecd41ebf');
    const session=worker;
    // Some embedded browsers expose Worker but never start a local blob worker.
    const startup=setTimeout(()=>{if(!loaded&&worker===session)local()},9500);

@@ -71,7 +71,7 @@ for(const n of ['insight','perseus','planck','gw150914','whistler']){
 for(const name of ['app','worker'])new vm.Script(js(name));
 const html=fs.readFileSync('docs/index.html','utf8');
 const ids=[...html.matchAll(/ id="(.+?)"/g)].map(v=>v[1]);assert.equal(ids.length,new Set(ids).size);
-for(const ref of html.matchAll(/<script defer src="(.+?)"/g))assert.ok(fs.existsSync('docs/'+ref[1]));
+for(const ref of html.matchAll(/<script defer src="(.+?)"/g))assert.ok(fs.existsSync('docs/'+ref[1].split('?')[0]));
 console.log('Verified '+R.history.length+' integration frames, 2 inelastic contacts, '+count+' camera projections, 15 object links, 3 science comparisons and 5 local audio clips.');
 // User-gesture gating, one cue per forward crossing and the non-vibrating branch.
 for(const supported of [true,false]){

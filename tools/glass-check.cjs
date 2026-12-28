@@ -50,3 +50,8 @@ async function handoff(copy){
  await handoff(bytes);await handoff(bytes.subarray(16));
  console.log('Glass file passed import budget, UTF-8, integrity, source and audio parity, worker, offline checks, browser handoff and rejection of changed bytes.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+for(const name of ['index.html','worker.js','app.js']){
+ const urls=read(name).toString().match(/[\w.-]+\.(?:js|css|txt)(?:\?v=[0-9a-f]+)?(?=["'])/g);
+ assert.ok(urls.length);
+ for(const url of urls)assert.ok(url.endsWith('?v='+digest(bytes).slice(0,12)),url+' has stale cache key')
+}
