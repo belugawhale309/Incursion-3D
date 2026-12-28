@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080f">
+<meta name="description" content="Explore in up to 8K on compatible screens. Follow three colliding planets, interacting galaxies, black hole jets and speculative bubble universes in 3D.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Incursion · Cosmic encounters</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="art/opening.webp" as="image" media="(min-aspect-ratio:1/1)">
+<link rel="preload" href="art/vertical.webp" as="image" media="(max-aspect-ratio:1/1)">
+<script defer src="space.js"></script><script defer src="gravity.js"></script><script defer src="atlas.js"></script><script defer src="dynamics.js"></script><script defer src="realms.js"></script><script defer src="planet-gl.js"></script><script defer src="light.js"></script><script defer src="nova.js"></script><script defer src="journal.js"></script><script defer src="evidence.js"></script><script defer src="pulse.js"></script><script defer src="display.js"></script><script defer src="capture.js"></script><script defer src="app.js"></script><script defer src="glass.js"></script>
+</head>
+<body>
+<main id="stage">
+<canvas id="sky" tabindex="0" aria-label="3D collision of the blue Caelum and golden Vesper galaxies, with violet Lyra approaching below. Drag to change your view. Use arrow keys to rotate, plus and minus to zoom, and Space to play."></canvas>
+<div id="names"></div><div id="hover" hidden></div>
+<div id="shading"></div><div id="rim"></div>
+<div id="ui">
+<header>
+<div class="brand"><img src="mark.svg" alt="" width="44" height="44"><h1>INCURSION</h1></div>
+<nav id="views" class="glass" aria-label="Viewpoint">
+<button data-mode="orbit" aria-pressed="true" title="Orbit the collision" data-i="orbit">Orbit</button>
+<button data-mode="surface" aria-pressed="false" title="Stand at the mountain lake on Terra" data-i="peaks">Surface</button>
+<button data-mode="fly" aria-pressed="false" title="Travel through the encounter" data-i="fly">Flythrough</button>
+<button data-mode="wide" aria-pressed="false" title="Study the main pair or all three galaxies" data-i="spiral">Tides</button>
+<button data-mode="future" aria-pressed="false" title="Explore the next three billion years" data-i="field">Aftermath</button>
+</nav>
+<div id="utility">
+<button id="display" aria-label="Display and resolution" title="Display and resolution" aria-expanded="false" aria-controls="viewPanel" data-i="screen"><span id="resolutionName">Auto</span></button>
+<button class="icon" id="sound" aria-label="Space audio" title="Enable space audio" aria-pressed="false" data-i="sound"></button>
+<button class="icon" id="layers" data-i="layers" aria-label="Scene settings" title="Scene settings" aria-expanded="false"></button>
+<button class="icon" id="about" data-i="info" aria-label="About the collision" title="About the collision and controls"></button>
+<button class="icon" id="full" data-i="full" aria-label="Full screen" title="Full screen"></button>
+</div>
+</header>
+<nav id="scales" class="glass" aria-label="Incursion scale">
+ <button data-world="planets" data-i="orbit" title="Three-planet impact" aria-label="Planets"><span>Planets</span></button>
+ <button data-world="galaxies" data-i="spiral" title="Galaxies and aftermath" aria-label="Galaxies"><span>Galaxies</span></button>
+ <button data-world="universes" data-i="bubbles" title="Speculative universes" aria-label="Universes"><span>Universes</span></button>
+ <button data-world="jets" data-i="jets" title="Black hole jets and star formation" aria-label="Jets and stars"><span>Jets &amp; stars</span></button>
+</nav>
+<section id="phaseInfo" class="newOnly" aria-label="Scene information">
+ <button id="report" title="Open research notes"><span id="realmTitle"></span><span id="phaseName"></span><span data-i="info"></span></button>
+ <span id="basis"></span>
+</section>
+<section id="objectCard" class="glass" hidden aria-label="Followed object">
+ <button id="exitObject" class="icon close" data-i="x" aria-label="Leave object"></button>
+ <div class="kicker" id="typeCard"></div><h2 id="objTitle"></h2>
+ <p id="objInfo"></p>
+ <div><button id="objStage"></button><button id="objResearch">Research</button></div>
+</section>
+<section id="era" class="futureOnly" aria-label="Model time">
+  <div id="clock"><span id="epoch"></span><span id="eraName"></span></div>
+  <div class="eraLinks"><button id="outcome" class="quiet">Compare futures</button><button id="records">Telescope data</button></div>
+  <div class="glass" id="story" role="group" aria-label="Object history" hidden></div>
+  <div class="glass" id="trip" role="group" aria-label="Tour stops" hidden><button id="tripPrev">Back</button><span id="tripStatus"></span><button id="tripWait">Pause</button><button id="tripNext">Next</button></div>
+</section>
+<section id="inspector" class="glass futureOnly" hidden aria-label="Selected object">
+  <button class="icon close" id="back" data-i="x" aria-label="Return to overview"></button>
+  <div class="kicker" id="localName"></div>
+  <h2 id="sight"></h2><p id="now"></p>
+  <div id="orbitPlot" hidden>
+   <button id="pathSwitch" aria-pressed="false">View 3D path</button>
+   <div><span>Distance from center</span><span id="distance"></span></div>
+   <svg viewBox="0 0 270 33" preserveAspectRatio="none" aria-label="Modeled distance since merger" role="img"><path id="curve"/><circle id="here" r="3.1"/></svg>
+   <input type="range" id="trackClock" aria-label="Follow the star in millions of years since merger" min="0" max="3000" step="1" value="0">
+   <div><span>Merger</span><span>+3 Gyr</span></div>
+  </div>
+  <div id="jumpRow"><button id="jump"></button><button id="branch" hidden></button><button id="evidence">Evidence</button><button id="jetLink" hidden>Jets &amp; stars</button></div>
+</section>
+<section id="tideStats" aria-label="Disk disruption" hidden>
+ <div id="pairOptions" class="glass"><button id="pair" aria-pressed="true">Main pair</button><button id="compare" title="Compare both galaxies with and without tidal forces" aria-pressed="false">Compare tides</button><button id="trio" aria-pressed="false">All three</button></div>
+ <p>Stars beyond their original disk radius</p>
+ <div class="readout"><span>Caelum <b id="blueStat">…</b></span><span>Vesper <b id="goldStat">…</b></span></div>
+</section>
+<section id="split" hidden aria-label="Synchronized views of stars beyond each galaxy’s original radius">
+ <div><h2>Mutual tides</h2><div class="readout"><span>Caelum <b id="blueOn">…</b></span><span>Vesper <b id="goldOn">…</b></span></div></div>
+ <div><h2>Tides off</h2><div class="readout"><span>Caelum <b id="blueOff">…</b></span><span>Vesper <b id="goldOff">…</b></span></div></div>
+</section>
+<div id="lens">
+<button id="aim" aria-pressed="false" class="glass icon" data-i="drag" aria-label="Rotate with remote" title="Rotate with remote" hidden></button>
+<div class="glass zoom">
+<button class="icon" id="plus" data-i="plus" title="Zoom in" aria-label="Zoom in"></button>
+<button class="icon" id="minus" data-i="minus" title="Zoom out" aria-label="Zoom out"></button>
+</div>
+<button class="glass icon" id="reset" data-i="center" aria-label="Recenter view" title="Recenter view"></button>
+</div>
+<div id="focusInfo" class="glass" hidden>
+ <button class="icon close" id="leave" data-i="x" aria-label="Leave close-up" title="Leave close-up"></button>
+ <div class="kicker" id="kind"></div><h2 id="objectName"></h2><p id="objectText"></p>
+</div>
+<section id="bottom" aria-label="Collision controls">
+ <div class="row">
+  <button id="explore" aria-expanded="false" data-i="compass" class="glass chip"><span id="exploreName">Explore objects</span></button>
+  <button class="futureOnly glass chip" id="cruise" data-i="fly" aria-pressed="false"><span id="tourName">Flyby tour</span></button>
+  <button class="newOnly glass chip" id="newLabels" aria-pressed="true">Labels <span class="switch"></span></button>
+  <button class="newOnly glass chip" id="vectors" aria-pressed="false">Forces <span class="switch"></span></button>
+  <span class="futureOnly" id="instructions"></span>
+  <button class="futureOnly glass chip" id="annotate" aria-pressed="true">Labels <span class="switch"></span></button>
+  <button id="forces" aria-pressed="false" class="glass chip" hidden>Force arrows <span class="switch"></span></button>
+  <button id="pairReset" class="icon glass" data-i="center" aria-label="Recenter both views" title="Recenter both views"></button>
+  <div id="hint"><span data-i="drag" id="drag"></span><span id="gestures">Drag to orbit</span><b>·</b><span id="zoomHint">Scroll to zoom</span></div>
+  <button id="trackStars" aria-pressed="true" class="glass chip" hidden>Star trails <span class="switch"></span></button>
+  <button id="gravity" title="Compare with and without tidal distortion" class="glass chip" aria-pressed="true" data-i="field">Tidal gravity <span class="switch"></span></button>
+ </div>
+ <div id="transport" class="glass">
+  <div id="controls">
+   <button id="play" class="icon" data-i="play" aria-label="Play collision" title="Play collision"></button>
+   <button id="rewind" class="icon" data-i="replay" aria-label="Restart from approach" title="Restart from approach"></button>
+  </div>
+  <div id="rail">
+    <div id="ticks"></div>
+    <div id="track"><div id="elapsed"></div><div id="stops"></div><i id="head"></i></div>
+    <input aria-label="Collision timeline" type="range" id="time" min="0" max="10000" value="2800" step="1">
+    <div id="chapters" aria-label="Jump to phase"></div>
+  </div>
+  <div id="endControls">
+    <button id="speed" aria-label="Playback speed" aria-expanded="false" title="Playback speed"><span id="rate">1×</span><span data-i="down"></span></button>
+    <button class="icon" id="hide" data-i="eyeOff" aria-label="Hide controls" title="Hide controls · H"></button>
+  </div>
+ </div>
+</section>
+<div class="floating" id="speedPanel" hidden aria-label="Choose playback speed"></div>
+<section class="floating menu" id="viewPanel" hidden aria-labelledby="screenTitle">
+ <div class="menuHeading"><h2 id="screenTitle">Display</h2><button class="icon close" data-close data-i="x" aria-label="Close display"></button></div>
+ <div class="readPixels"><span id="renderState">Rendering</span><output id="renderSize" aria-live="off">Preparing…</output></div>
+ <div id="presets" role="group" aria-label="Render resolution">
+  <button data-size="auto" aria-pressed="true">Auto</button>
+  <button data-size="hd" aria-pressed="false">HD</button>
+  <button data-size="4k" aria-pressed="false">4K</button>
+  <button data-size="8k" aria-pressed="false">8K</button>
+ </div>
+ <p id="displayNote">Auto matches the screen and adjusts during playback.</p>
+ <label>Adaptive playback<input id="adapt" type="checkbox" checked></label>
+ <label>TV mode<input id="tv" type="checkbox"></label>
+ <p id="tvHint">Use the remote to move between controls. They hide during playback. Press OK to bring them back.</p>
+ <div class="savePanel">
+  <div><strong>Save a still</strong><span>16:9 · PNG</span></div>
+  <div id="stillActions">
+   <button id="photo4" data-i="camera">Save 4K</button>
+   <button id="photo8" data-i="camera">Save 8K</button>
+  </div>
+  <div id="stillJob" hidden>
+   <span id="jobState" role="status"></span>
+   <button id="abortPhoto">Cancel</button>
+  </div>
+  <div id="resultLinks" hidden><a id="savePhoto">Download PNG</a><button id="sharePhoto" hidden>Share</button></div>
+ </div>
+</section>
+<section class="floating menu" id="settings" hidden>
+ <div class="menuHeading"><h2>Scene settings</h2><button class="icon close" data-close data-i="x" aria-label="Close settings"></button></div>
+ <section id="glassGuide" hidden aria-label="Glass HTML Studio">
+  <div class="glassTitle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6ZM14 3v6h6M9 13l-2 2 2 2m6-4 2 2-2 2m-2-5-2 6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Glass HTML Studio</strong></div>
+  <p>For offline viewing and native haptics, save to Files. In Glass, tap <b>+ → Import HTML files</b> and select the download.</p>
+  <p>In <b>Document settings</b>, enable <b>Allow JavaScript</b> and <b>Allow impact haptics</b> if available. Tap <b>Done → Run</b>. Leave Network offline.</p>
+  <button type="button" id="prepareGlass" class="playerFile" data-sha256="df84c26faad86018d6409b50c74db736289ac919127f20bca161a99b2aedda94">Prepare offline file</button>
+  <a hidden id="downloadGlass" class="playerFile" href="Incursion-Glass.txt" download="Incursion-Glass-Cinema.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 15v4h16v-4M12 3v11m-4-4 4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Glass</a>
+  <button type="button" id="shareGlass" hidden>Share file</button>
+  <small id="glassProgress" role="status">One HTML file with all five audio clips</small>
+ </section>
+ <button id="openDisplay" class="lineAction" data-i="screen">Display and resolution</button>
+ <label>Space audio<input id="soundFlag" type="checkbox"></label>
+ <button id="audioSource"><span id="audioNote">Sound off</span> · Sources</button>
+ <label><span id="feelLabel">Impact haptics</span><input id="feel" type="checkbox"></label>
+ <p id="feelNote" role="status"></p>
+ <label id="strengthRow" hidden>Intensity<select id="strength" aria-label="Haptic strength"><option value="0.45">Gentle</option><option value="0.82" selected>Cinema</option><option value="1">Full</option></select></label>
+ <div id="previewRow" hidden>
+  <select id="sample" aria-label="Impact preview"></select>
+  <button id="tryFeel" type="button" disabled>Test impact</button>
+ </div>
+ <section id="pulseMeter" hidden aria-label="Impact studio">
+  <div class="pulseTitle"><strong id="pulseName">Ice fracture</strong><span id="pulseSpan"></span></div>
+  <div class="pulseTrack" aria-hidden="true"><div id="pulseWave"></div><span id="pulseHead"></span></div>
+  <div class="pulseInfo"><span id="pulseOutput">Visual cue</span>
+   <button id="playReel" type="button" aria-pressed="false">Play 6 effects</button>
+  </div>
+ </section>
+ <label class="futureOnly">Dark matter map<input type="checkbox" id="mass"></label>
+ <label class="futureOnly">Future galaxy<select id="disk"><option value="on">Regrow disk</option><option value="off">Smooth</option></select></label>
+ <label class="futureOnly">Nuclear holes<select id="stall"><option value="off">Merge</option><option value="on">Stay paired</option></select></label>
+ <label class="oldOnly">Object names<input type="checkbox" id="labels"></label>
+ <label class="oldOnly">Planets and moons<input type="checkbox" id="worlds" checked></label>
+ <label class="oldOnly">Asteroids<input type="checkbox" id="rocks" checked></label>
+ <label class="oldOnly">Tidal force arrows<input type="checkbox" id="arrows"></label>
+ <label id="trailsRow" hidden>Star trails<input type="checkbox" id="trails" checked></label>
+ <p id="layerNote" hidden></p>
+ <label>Detail<select id="detail" aria-label="Rendering detail"><option value="auto">Automatic</option><option value="0">Light</option><option value="1">Balanced</option><option value="2">High</option></select></label>
+ <button id="snap" class="lineAction" data-i="camera">Save this view</button>
+</section>
+<section class="floating menu" id="catalog" hidden>
+ <div class="menuHeading"><h2>Explore objects</h2><button class="icon close" data-close data-i="x" aria-label="Close object list"></button></div>
+ <div class="list newOnly" id="features"></div><div class="list oldOnly" id="list"></div><div class="list futureOnly" id="celestial"></div>
+</section>
+</div>
+<button id="show" class="glass icon" data-i="eye" hidden aria-label="Show controls" title="Show controls"></button>
+<div id="toast" role="status" hidden></div>
+<div id="loading" role="status"><span></span>Preparing 3D view</div>
+<div id="failure" hidden>Still view · Interactive rendering unavailable <button id="retry">Try again</button></div>
+<noscript>Enable JavaScript to explore this scene.</noscript>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="menuHeading"><h2 id="guideTitle">Inside the collision</h2><button class="icon close" id="guideClose" data-i="x" aria-label="Close guide"></button></div>
+<div class="guidebody">
+<p>Choose a scale on the left. Select a phase on the timeline, then press Play. Drag or pinch to explore. Select a name to follow an object, or open Objects to find it. The scene title opens the science notes.</p>
+<h3>Why Incursion?</h3>
+<p>The idea of colliding universes in <em>Avengers: Doomsday</em> inspired a question. If three planets can meet in one view, what changes when we pull back to the galaxies around them? Start with the ocean, then compare the tidal tails of two spirals. Gravity stretches both, but stars usually pass one another while planetary surfaces can strike.</p>
+<p><strong>Read the evidence.</strong> Telescope data compares published measurements. The paths and artwork are simulations and illustrations. No collision between universes has been confirmed. Its scene is a thought experiment.</p>
+<h3>Why open this in Glass?</h3>
+<p>A browser can show every scene. Glass HTML Studio can also run a saved copy offline and let a trusted page request native effects. Try <strong>Ice fracture</strong> with sound off. A brief crack marks contact, then a fading rumble follows the debris. The vibration is designed to mark timing, not to measure a real impact.</p>
+<p>On iPhone or iPad open <strong>Document Settings → Test vibration</strong> in a haptics-enabled Glass build. A compatible iPhone or supported game controller can play the effects. A visual pulse keeps the timing visible when vibration is unavailable.</p>
+<h3>Three worlds, two impacts</h3><p>Choose <strong>Planets</strong> and <strong>Ocean skim</strong> to follow the tide. The three worlds attract each other until contact. Forces shows the direction of net attraction, with lengths compressed. The accelerated close-up illustrates waves, crust loss, debris and a possible moon. A direct collision of three planets is an extreme invented case.</p>
+<h3>Jets and new stars</h3><p>Choose <strong>Jets &amp; stars</strong> to follow stripped material into a hot disk. Watch two jets transfer energy to nearby gas. The camera eventually reveals the pre-existing host galaxy.</p>
+<h3>Beyond galaxies</h3><p><strong>Universes</strong> is speculative. Each domain contains ten model galaxies. The three expanding boundaries, adopted attraction and drag illustrate one fictional scenario. There is no established inter-universe force law.</p>
+<h3>Hear the measurements</h3><p>Use the speaker button for data from space missions and observatories. In Scene settings, turn on impact haptics separately from sound. Choose a pattern and tap Test impact or Play 6 effects. The waveform shows the relative strength of each programmed note. Previews pause the scene. In Glass HTML Studio, enable JavaScript for this document and leave the network offline. For physical feedback on an iPhone, use a Glass build with Allow impact haptics switched on in Document settings. Other builds show a visual pulse. Vibration is available only when a player or browser provides haptic output. The sound illustrates each event. Sound cannot travel through empty space.</p>
+<h3>The next three billion years</h3>
+<p>Choose <strong>Aftermath</strong>. Tap a name or open <strong>Objects</strong> to follow a single object as you move the timeline. Choose <strong>Flyby tour</strong> for a guided trip through the merger. Each stop has an <strong>Evidence</strong> card. Explore <strong>Wayfarer’s system</strong> in Objects to see a planet, moon, belt and ringed giant travel with the star. Their local orbits are slowed separately. Use the layers button to change the black holes’ fate, the shape of the remnant or the dark matter overlay.</p>
+<p>Choose <strong>Telescope data</strong> for measurements of real systems. Choose a labeled star and tap a stage below the clock to jump to it. For Homeward or Wayfarer, choose <strong>View 3D path</strong>. The solid line traces the past. Dashes show the simulated future. Drag across the distance graph to scrub the star’s orbit.</p>
+<p>Myr means a million years and Gyr means a billion years. The clock starts when the main galactic cores come together and changes speed to show the early lives of stars. Ages are examples for a fictional encounter. Individual stars, holes, gas clouds and their separations are magnified.</p>
+<details><summary>How the aftermath is modeled</summary><p>After the close passes, the stellar samples keep their positions and velocities and move in a single, fixed, softened gravitational field. A smooth population of older stars is added to show what a settled galaxy could look like. Comparing futures changes the light of a possible new disk. The two options use the same stellar orbits.</p><p>The central black holes, changes in stellar light and gas, and halo contours follow illustrative sequences. The camera shows a simplified view of light bending. The dates of explosions and the merger of the holes are choices for this story. No one has observed one galaxy for billions of years.</p></details>
+<h3>The view from Terra</h3><p>Choose <strong>Surface</strong> to stand by the lake. A person would see an immense, almost still pattern of light. Real galaxy encounters unfold over hundreds of millions of years. The colors here resemble a long exposure.</p>
+<h3>See gravity tear the arms apart</h3>
+<p>Choose <strong>Galaxies</strong>, then <strong>Tides</strong> and <strong>Compare tides</strong>. Start at <strong>Approach</strong> and press play, or jump to <strong>Tidal tails</strong>. The cores follow the same paths in both views. With tides off, the stars orbit only their own cores. With mutual tides, each galaxy pulls more strongly on the near side of its partner. Stars form a bridge between the cores and stream out into long tails.</p>
+<p>The percentages count simulated stars beyond their own disk’s original radius. Some can fall back in. Blue and amber trails follow the same nine stars per galaxy in each view. Each trail shows recent motion relative to its home core.</p>
+<p>Choose <strong>Force arrows</strong> to see the two pulls. The large arrows at the cores point toward each other. The small arrows show how the pull at each star differs from the pull at its core. Arrow lengths are compressed for visibility. Drag either view to take control of both cameras.</p>
+<h3>Explore in 3D</h3>
+<p><strong>Display</strong> shows the current scene resolution. Use Auto on a phone or 4K on a television. Turn off Adaptive playback to keep the selected resolution while playing on fast hardware. Select Save 8K for a 7,680 × 4,320 picture in landscape.</p>
+<p><strong>TV mode</strong> lets you move between controls with the remote. Choose the hand icon to rotate the camera with the arrows. Press OK to finish. During playback the controls hide after a few seconds.</p>
+<p>Drag or use the arrow keys to look around. Pinch, scroll or use + and − to zoom. Select a planet or galaxy to follow it. <strong>Flythrough</strong> moves the camera with the timeline. Use Space to play or pause, H to hide controls and R to recenter.</p>
+<details><summary>How the model works</summary>
+<p>Caelum and Vesper attract one another through softened gravity. An approximate drag term slows their orbit. Each disk uses 4,225 massless tracers to carry its star field. Of those tracers, 3,209 start inside the disk radius and count toward the readout. The rest surround the circular disk on a square grid. Lyra’s center follows a prescribed course. Its stars feel the pull of the other two galaxies. The model omits gas dynamics, individual stellar encounters and feedback from the tracers.</p>
+<p>Distances, planet sizes and time are compressed. The planets, moons, asteroids, direct impact and luminous effects are cinematic additions. The scene samples nine planets and three moons. Its surfaces, landscapes and stellar textures combine original generated imagery and procedural materials.</p>
+<p><a href="https://science.nasa.gov/mission/hubble/science/science-highlights/galaxy-details-and-mergers/" target="_blank" rel="noopener noreferrer">NASA · Galaxy mergers</a> &nbsp; <a href="https://www.giss.nasa.gov/pubs/abs/to03000u.html" target="_blank" rel="noopener noreferrer">Toomre &amp; Toomre · Tidal tails</a></p>
+</details>
+</div>
+</dialog>
+<dialog id="science" aria-labelledby="studyTitle">
+  <div class="menuHeading"><h2 id="studyTitle"></h2><button class="icon close" id="studyClose" data-i="x" aria-label="Close research notes"></button></div>
+  <div class="guidebody"><div id="measurement" hidden></div><section id="fieldNote"><div class="kicker">In this model</div><p id="studyModel"></p><div class="kicker">Observations &amp; research</div><div id="studies"></div></section><p class="fine">The scene is fictional. Times, sizes and brightness are illustrative. Open a source for the measurements and methods behind each comparison.</p></div>
+</dialog>
+</body></html>
