@@ -12,6 +12,32 @@ Try two views side by side. In [Ocean skim](https://belugawhale309.github.io/Inc
 
 Incursion is an independent educational project. The film supplied the question. The app uses original scenes, published research and interactive models. No film footage, characters or soundtrack are included.
 
+## Light around a black hole
+
+[Open the disk](https://belugawhale309.github.io/Incursion-3D/?view=blackhole) · [Follow a disruption](https://belugawhale309.github.io/Incursion-3D/?view=jets) · [Watch the binary merge](https://belugawhale309.github.io/Incursion-3D/?view=binary) · [See the EHT image of M87*](https://www.eso.org/public/images/eso1907a/)
+
+![Edge view rendered in Incursion. The far side of a glowing disk curves above and below the shadow.](docs/art/schwarzschild.webp)
+
+Choose **Black holes → Accretion**. Turn **Lensing** off, then back on without moving the camera. The upper arch and lower band are images of the same orbiting gas. Drag vertically to look down on the disk. Open the scene title for **Edge view**, **Polar view**, a mass slider and **Binary merger**. For the whole encounter, go to **Infall** and choose **Flyby**. Use the speaker and optional Glass haptics before pressing Play.
+
+### What is calculated?
+
+The [ray solver](docs/nova.js) uses the Schwarzschild solution for a nonspinning hole. Gas orbits it. For a distant observer, each pixel selects an impact parameter b in units of GM/c². In the plane of the ray, u is the inverse radius. A fourth-order Runge–Kutta solver integrates the light path from infinity.
+
+```text
+d²u/dφ² = 3u² − u       u(0) = 0       u′(0) = 1/b
+```
+
+The renderer interpolates a table of paths and checks up to three crossings of a thin disk from 6 to 36 GM/c². It follows the first emitting crossing. The orbital pattern rotates faster at smaller radii, with angular speed proportional to r⁻³ᐟ². A frequency shift for circular orbits weights the approaching and receding sides differently. **Lensing** off keeps the same disk and compares a straight projection. See [Gralla, Holz & Wald on the appearance of lensed disks](https://arxiv.org/abs/1906.00873).
+
+The simulated light is an illustration. Turbulence, glow near the critical curve, exposure and colors are designed for visibility. The calculation covers the disk only. It omits light travel delays, spin, mutual deflection in a binary, lensing of background stars and plasma transport. [James, von Tunzelmann, Franklin and Thorne](https://arxiv.org/abs/1502.03808) describe the more general rotating Kerr model behind *Interstellar*. The render above comes from this project.
+
+### What did telescopes measure?
+
+The [Event Horizon Telescope collaboration](https://arxiv.org/abs/1906.11243) measured a bright radio ring **42 ± 3 microarcseconds** across in M87*. Their reported mass of 6.5 billion Suns and distance of 16.8 million parsecs give **39.7 microarcseconds** for a nonspinning critical curve using 6√3 GM/(c² D). The bright ring depends on the emitting gas. The two sizes describe different features, and that mass estimate already uses the observations. The slider is a scale comparison, not an independent test of relativity.
+
+The [binary scene](https://belugawhale309.github.io/Incursion-3D/?view=binary) opens shortly before coalescence. Press Play to follow two colored disks into one. Pale contours illustrate the stretching and squeezing of space. The fictional supermassive binary has a compressed timeline. The optional chirp uses [shifted GW150914 detector data](AUDIO.md) from a real [stellar-mass merger](https://ligo.org/detections/gw150914/). Choose **Stay paired** in Scene settings to suppress the merger and its cues.
+
 ## What can we actually observe?
 
 Open a scene title or **Evidence** to see its sources. **Telescope data** lets you work with published measurements. The following guide separates the evidence from the parts constructed for the screen.
@@ -115,7 +141,7 @@ Serve the static folder from the project root with `python3 -m http.server 8080 
 
 - **Planets** opens just before the first impact. Choose **Ocean skim** to see the wave crests. Scrub through both impact markers and select **Debris** to follow the ring. Use **Forces** to show the net pull at each center.
 - **Universes** shows three fictional expanding regions, each carrying ten illustrative galaxies. The arrow directions use a softened-gravity analogy. Zoom and rotate to separate the groups in depth.
-- **Jets & stars** follows the infall of a star and a rocky planet, the disk, a pair of jets and the birth of a cluster in nearby gas. The host galaxy was already present.
+- **Black holes** follows the infall of a star and a rocky planet, the disk, a pair of jets and the birth of a cluster in nearby gas. The host galaxy was already present.
 - On these views, click the scene title to open research notes and a comparison slider. Choose **Objects** for five destinations in each scene. Keyboard, zoom, fullscreen where supported, focus, time control, 0.25× to 4× playback and snapshot export share the same interface.
 - The **speaker** enables sound. **Scene settings** has source credits and optional impact vibration. Browsers without a vibration API offer an edge light or a reduced-motion text cue. The five scientific recordings and sonifications are local. Sound and haptics start off on every load. The track for the universe scene is a Planck sonification. See [Audio credits and use terms](AUDIO.md).
 - **Galaxies** opens the interacting spirals. The top **Aftermath** view starts at about 6.4 million years after the cores come together. Click a label, or choose **Objects** to find something off screen. Drag to rotate, scroll or pinch to zoom, and move the timeline to follow a selected object. The close-up’s **Evidence** button connects it to telescope observations and published studies.
@@ -127,7 +153,7 @@ Serve the static folder from the project root with `python3 -m http.server 8080 
 
 Each selected object has its own history buttons under the clock. For either tracked star, choose **View 3D path**. The bright ring marks the current position, a solid line shows past motion and dashes show the later orbit. Drag the distance graph to scrub the star’s history or switch back to a close-up. These paths use the same gravitational integration and interpolation as the rest of the scene.
 
-Direct views use `?view=planets`, `?view=galaxies`, `?view=universes`, `?view=jets`, `?view=future`, `?view=observations`, `?view=homeward`, `?view=wayfarer`, `?view=nebula`, `?view=halo`, `?view=voyage`, `?view=holes`, `?view=supernova`, `?view=remnant`, `?view=tearing`, `?view=compare`, `?view=tides`, `?view=surface`, `?view=orbit` and `?view=impact`. These names work as URL fragments as well.
+Direct views use `?view=blackhole`, `?view=binary`, `?view=planets`, `?view=galaxies`, `?view=universes`, `?view=jets`, `?view=future`, `?view=observations`, `?view=homeward`, `?view=wayfarer`, `?view=nebula`, `?view=halo`, `?view=voyage`, `?view=holes`, `?view=supernova`, `?view=remnant`, `?view=tearing`, `?view=compare`, `?view=tides`, `?view=surface`, `?view=orbit` and `?view=impact`. These names work as URL fragments as well.
 
 ## How the comparisons work
 
@@ -150,12 +176,12 @@ This is a fictional scenario informed by observations of different real systems.
 
 - **Integrated motion.** In `docs/gravity.js` the main equal-mass cores feel opposite softened gravitational accelerations and approximate orbital drag. Each disk has a 65 × 65 grid of massless tracers. Of those, 3,209 start within its nominal radius. In the comparison, the fraction beyond 1.001 original radii measures displacement. It does not establish mass loss or escape. Nine outer stars per disk are tracked in both runs. Lyra, the smaller companion, follows a prescribed path and has no back-reaction on the pair.
 - **Handover.** At the last pass each tracer retains its position and approximate velocity in the remnant frame. A fixed spherical Plummer potential with the combined mass of the pair then advances all three grids. Both light distributions use the same orbits. Homeward and Wayfarer track samples 949 and 2481 of the first grid. The distances use dimensionless model units.
-- **Illustrated physics.** The enlarged black holes follow a separate schematic orbit. The example merger at 500 Myr and the alternative persistent binary illustrate uncertainty. The lensed arcs use approximate geometry. The simulated supernova and subsequent debris are deliberately stretched in time. Stellar lifetimes, changes in gas and dust, the dark matter contours, and disk growth are illustrative choices. The renderer adds a synthetic old stellar population and changes the light of the possible gas-rich disk. It does not solve gas dynamics, star formation, relativity or dark matter particle dynamics.
+- **Illustrated physics.** The enlarged black holes follow a separate schematic orbit. The example merger at 500 Myr and the alternative persistent binary illustrate uncertainty. The disks use separate Schwarzschild ray calculations. The simulated supernova and subsequent debris are deliberately stretched in time. Stellar lifetimes, changes in gas and dust, the dark matter contours, and disk growth are illustrative choices. The renderer adds a synthetic old stellar population and changes the light of the possible gas-rich disk. Gas dynamics, star formation, binary spacetime evolution and dark matter particle dynamics are outside this model.
 - **Scale.** Stellar objects and their separations are magnified. Wayfarer’s local family follows representative circular paths at compressed relative angular speeds. The local system is attached to the simulated star. Planetary dynamics are not integrated across billions of revolutions. The earlier planetary impact is cinematic. Direct stellar impacts are rare even when galaxies overlap.
 
 ## Research and credits
 
-The in-app field notes in `docs/journal.js` include 16 reference entries and three interactive data comparisons. Key readings include [Toomre & Toomre on tidal tails](https://www.giss.nasa.gov/pubs/abs/to03000u.html), [Hubble’s survey of young clusters](https://science.nasa.gov/missions/hubble/nasas-hubble-traces-string-of-pearls-star-clusters-in-galaxy-collisions/), [the return of tidal material in NGC 7252](https://arxiv.org/abs/astro-ph/9503030), [ALMA observations of merger remnants](https://www.eso.org/public/news/eso1429/), [ESO observations of the two nuclei of NGC 7727](https://www.eso.org/public/news/eso2117/) and [Webb observations of SN 1987A](https://science.nasa.gov/missions/webb/webb-finds-evidence-for-neutron-star-at-heart-of-young-supernova-remnant/).
+The in-app field notes in `docs/journal.js` include 17 reference entries and three interactive data comparisons. Key readings include [Toomre & Toomre on tidal tails](https://www.giss.nasa.gov/pubs/abs/to03000u.html), [Hubble’s survey of young clusters](https://science.nasa.gov/missions/hubble/nasas-hubble-traces-string-of-pearls-star-clusters-in-galaxy-collisions/), [the return of tidal material in NGC 7252](https://arxiv.org/abs/astro-ph/9503030), [ALMA observations of merger remnants](https://www.eso.org/public/news/eso1429/), [ESO observations of the two nuclei of NGC 7727](https://www.eso.org/public/news/eso2117/) and [Webb observations of SN 1987A](https://science.nasa.gov/missions/webb/webb-finds-evidence-for-neutron-star-at-heart-of-young-supernova-remnant/).
 
 The two spiral light maps, ocean texture and mountains use generated imagery created for this experience. Other planet and sky materials use procedural fields from `tools/materials.cpp`. The opening images use the app renderer. No film assets, third-party photos, music, or remote model files are embedded.
 
@@ -163,6 +189,8 @@ The two spiral light maps, ocean texture and mountains use generated imagery cre
 
 Use a current Node.js release and run `node tools/check.cjs` from the repository root. It checks both gravitational pulls, the control run, deterministic rewind, the continuity of all tracers, both late galaxy and nuclear outcomes, the local system, the distance histories, and target projections across phone and desktop aspect ratios.
 
+
+Run `node tools/lensing-check.cjs` to compare the ray table with fine-step midpoint integration, check the M87* angular scale and verify that only the merging pair triggers the chirp.
 
 Run `node tools/scales-check.cjs` for the three new scenes. It checks momentum through both mergers, deterministic seeking, all object destinations, camera projections, source entries, audio assets and both branches of the feedback control. The hardware behavior of vibration varies. The test uses simulated browser interfaces. For development guidance see [SKILL.md](SKILL.md).
 

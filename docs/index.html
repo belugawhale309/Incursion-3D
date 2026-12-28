@@ -42,7 +42,7 @@
  <button data-world="planets" data-i="orbit" title="Three-planet impact" aria-label="Planets"><span>Planets</span></button>
  <button data-world="galaxies" data-i="spiral" title="Galaxies and aftermath" aria-label="Galaxies"><span>Galaxies</span></button>
  <button data-world="universes" data-i="bubbles" title="Speculative universes" aria-label="Universes"><span>Universes</span></button>
- <button data-world="jets" data-i="jets" title="Black hole jets and star formation" aria-label="Jets and stars"><span>Jets &amp; stars</span></button>
+ <button data-world="jets" data-i="jets" title="Black hole jets and star formation" aria-label="Black holes, jets and stars"><span>Black holes</span></button>
 </nav>
 <section id="phaseInfo" class="newOnly" aria-label="Scene information">
  <button id="report" title="Open research notes"><span id="realmTitle"></span><span id="phaseName"></span><span data-i="info"></span></button>
@@ -99,6 +99,7 @@
   <button id="explore" aria-expanded="false" data-i="compass" class="glass chip"><span id="exploreName">Explore objects</span></button>
   <button class="futureOnly glass chip" id="cruise" data-i="fly" aria-pressed="false"><span id="tourName">Flyby tour</span></button>
   <button class="newOnly glass chip" id="newLabels" aria-pressed="true">Labels <span class="switch"></span></button>
+  <button class="newOnly glass chip" id="lensing" hidden aria-pressed="true">Lensing <span class="switch"></span></button>
   <button class="newOnly glass chip" id="vectors" aria-pressed="false">Forces <span class="switch"></span></button>
   <span class="futureOnly" id="instructions"></span>
   <button class="futureOnly glass chip" id="annotate" aria-pressed="true">Labels <span class="switch"></span></button>
@@ -158,7 +159,7 @@
   <div class="glassTitle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6ZM14 3v6h6M9 13l-2 2 2 2m6-4 2 2-2 2m-2-5-2 6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Glass HTML Studio</strong></div>
   <p>For offline viewing and native haptics, save to Files. In Glass, tap <b>+ → Import HTML files</b> and select the download.</p>
   <p>In <b>Document settings</b>, enable <b>Allow JavaScript</b> and <b>Allow impact haptics</b> if available. Tap <b>Done → Run</b>. Leave Network offline.</p>
-  <button type="button" id="prepareGlass" class="playerFile" data-sha256="df84c26faad86018d6409b50c74db736289ac919127f20bca161a99b2aedda94">Prepare offline file</button>
+  <button type="button" id="prepareGlass" class="playerFile" data-sha256="0d3fecd41ebfefd8aac31e55a984da407b32e04c0bc0d200fe31230592165054">Prepare offline file</button>
   <a hidden id="downloadGlass" class="playerFile" href="Incursion-Glass.txt" download="Incursion-Glass-Cinema.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 15v4h16v-4M12 3v11m-4-4 4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Glass</a>
   <button type="button" id="shareGlass" hidden>Share file</button>
   <small id="glassProgress" role="status">One HTML file with all five audio clips</small>
@@ -214,7 +215,7 @@
 <p>A browser can show every scene. Glass HTML Studio can also run a saved copy offline and let a trusted page request native effects. Try <strong>Ice fracture</strong> with sound off. A brief crack marks contact, then a fading rumble follows the debris. The vibration is designed to mark timing, not to measure a real impact.</p>
 <p>On iPhone or iPad open <strong>Document Settings → Test vibration</strong> in a haptics-enabled Glass build. A compatible iPhone or supported game controller can play the effects. A visual pulse keeps the timing visible when vibration is unavailable.</p>
 <h3>Three worlds, two impacts</h3><p>Choose <strong>Planets</strong> and <strong>Ocean skim</strong> to follow the tide. The three worlds attract each other until contact. Forces shows the direction of net attraction, with lengths compressed. The accelerated close-up illustrates waves, crust loss, debris and a possible moon. A direct collision of three planets is an extreme invented case.</p>
-<h3>Jets and new stars</h3><p>Choose <strong>Jets &amp; stars</strong> to follow stripped material into a hot disk. Watch two jets transfer energy to nearby gas. The camera eventually reveals the pre-existing host galaxy.</p>
+<h3>Jets and new stars</h3><p>Choose <strong>Black holes → Accretion</strong> and switch Lensing off and on to see how the far side of the disk appears above and below the shadow. Open the scene title to compare sizes with M87* or visit a black hole merger. Choose <strong>Orbit</strong> to follow stripped material into a hot disk. Watch two jets transfer energy to nearby gas. The camera eventually reveals the pre-existing host galaxy.</p>
 <h3>Beyond galaxies</h3><p><strong>Universes</strong> is speculative. Each domain contains ten model galaxies. The three expanding boundaries, adopted attraction and drag illustrate one fictional scenario. There is no established inter-universe force law.</p>
 <h3>Hear the measurements</h3><p>Use the speaker button for data from space missions and observatories. In Scene settings, turn on impact haptics separately from sound. Choose a pattern and tap Test impact or Play 6 effects. The waveform shows the relative strength of each programmed note. Previews pause the scene. In Glass HTML Studio, enable JavaScript for this document and leave the network offline. For physical feedback on an iPhone, use a Glass build with Allow impact haptics switched on in Document settings. Other builds show a visual pulse. Vibration is available only when a player or browser provides haptic output. The sound illustrates each event. Sound cannot travel through empty space.</p>
 <h3>The next three billion years</h3>

@@ -97,6 +97,11 @@ const Atlas=(()=>{
   function pose(id){
    if(f.path&&id===opts.target)return {pos:f.path.center,d:f.path.radius*(4.1-1.1*portrait)};
    let b=find(f,id);
+   if((id===15||id===16)&&!f.past){
+    const pair=step(0,6,f.a)*(1-step(500,880,f.a));
+    const span=6.75+1.8*f.sep;
+    return {pos:b.pos,d:mix(b.dist,span,pair)}
+   }
    return b?{pos:b.pos,d:b.dist*(1+(id<24||id>25?-.12:.12)*portrait)}:{pos:f.origin,d:43.5+3*portrait+13*(1-step(.005,.127,opts.time))};
   }
   const a=pose(opts.from),b=pose(opts.target),t=opts.blend??1;

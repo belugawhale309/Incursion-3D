@@ -160,8 +160,9 @@ function createRealms({sky,volume,field,renderPlanet,rocks,blackHole,star,scatte
  }
  function jets(c,v,o,f){
   const axis=f.axis,t=o.time,h=o.quality,base=v.project(zero),s=base.k;
+  if(o.shot===1){c.save();c.fillStyle='#03061077';c.fillRect(0,0,v.w,v.h);c.restore()}
   const right=unit(cross(axis,[0,0,1])),deep=cross(axis,right);
-  const a=step(.26,.49,t)*(1-step(.645,.905,t)),L=1.1+4.42*step(.288,.543,t),age=step(.602,.79,t);
+  const a=step(.327,.432,t)*(1-step(.645,.905,t)),L=1.1+4.42*step(.329,.514,t),age=step(.602,.79,t);
   const toJet=(d,u,w)=>add(mul(axis,d),add(mul(right,u),mul(deep,w)));
   if(f.galaxy>0){
    disk(c,v,o,{pos:zero,angle:.28,tilt:.94,twist:.23,r:21,kind:0},f.galaxy);
@@ -169,7 +170,7 @@ function createRealms({sky,volume,field,renderPlanet,rocks,blackHole,star,scatte
   }
   for(const side of [-1,1]){
    const gas=mul(axis,5.24*side);
-   scatter(c,v,gas,(side===-1?2.17:1.59)*(1-.28*age),side===1?2:1,h,(side===1?.61:.89)*(1-.78*f.galaxy));
+   scatter(c,v,gas,(side===-1?2.17:1.59)*(1-.28*age),side===1?2:1,h,(side===1?.61:.89)*(1-.78*f.galaxy)*(o.shot===1?step(.345,.466,t):1));
    if(a>.001){
     c.save();c.globalCompositeOperation='lighter';
     const p=v.project(mul(axis,L*side));
@@ -202,12 +203,17 @@ function createRealms({sky,volume,field,renderPlanet,rocks,blackHole,star,scatte
     }
    }
   }
-  const feed=step(.048,.241,t)*(1-step(.311,.49,t));
+  const feed=step(.048,.241,t)*(1-step(.283,.317,t));
   c.save();c.globalCompositeOperation='lighter';
   if(feed>.005){
    for(let j=0;j<1470;j++){
     const [r,z,w,y,m]=specks[j],frac=(r+t*2.5)%1,angle=(frac-.13)*6.51+1.5*t;
     const orbit=toJet(.22*(w-.5),-cos(angle)*1.86,sin(angle)*1.86);
+    if(j<480&&t<.295){
+     const u=step(.06,.2,t)*r,trail=lerp(f.feed,[-1.7,.29,1.2],u);
+     const jet=v.project(add(trail,[(m-.5)*.22,.77*sin(PI*u)+.14*(w-.5),.24*(z-.5)]));
+     particles(c,jet,clamp(jet.k*(.006+.011*y),.45,4),'#ffe6ac',feed*(1-step(.21,.295,t))*.51)
+    }
     const q=v.project(add(lerp(f.feed,orbit,smooth(frac)),[(w-.5)*.17,(z-.5)*.27+.45*sin(frac*PI),(m-.5)*.2]));
     particles(c,q,clamp(q.k*(.008+.014*y),.5,3.2),z>.35?'#ffd18f':'#ff8636',feed*(.2+.69*y))
    }
@@ -220,6 +226,15 @@ function createRealms({sky,volume,field,renderPlanet,rocks,blackHole,star,scatte
     star(c,v,{id:51,kind:'sun'},{x:0,y:0},q.k*b.r,o);c.restore()
    }
    if(b.id===52&&t>.139){
+    // A hypothetical rocky encounter. Fragments shear along the stream rather
+    // than forming an expanding explosion on the surface.
+    for(let i=0;i<178;i++){
+     const [r,z,w,l,g,idx]=specks[i+326];
+     const f=step(.139+.064*r,.275,t),d=f*(.22+.74*l);
+     const center=lerp(b.pos,[.71,.02,.84],d);
+     const chip=v.project(add(center,[(w-.5)*.5*(1-d),.21*sin(PI*d)+.42*(z-.5)*(1-d),(g-.5)*.37]));
+     if(chip.z>.18&&f>0)rock(c,chip,chip.k*(.007+.034*r*r)*f,21*w+25*t,idx,step(.14,.2,t)*(1-step(.25,.278,t)))
+    }
     c.save();c.globalCompositeOperation='lighter';
     for(let i=0;i<313;i++){
      const [r,z,w,l,g]=specks[i],d=(r+t*3)%1;
