@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05080f">
-<meta name="description" content="Explore in up to 8K on compatible screens. Follow three colliding planets, interacting galaxies, black hole jets and speculative bubble universes in 3D.">
+<meta name="description" content="Explore in up to 8K on compatible screens. Follow three colliding planets, interacting galaxies, black hole jets, a dark matter halo and speculative bubble universes in 3D.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Incursion · Cosmic encounters</title>
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=0d3fecd41ebf">
+<link rel="stylesheet" href="style.css?v=8b1d32bcf9ff">
 <link rel="preload" href="art/opening.webp" as="image" media="(min-aspect-ratio:1/1)">
 <link rel="preload" href="art/vertical.webp" as="image" media="(max-aspect-ratio:1/1)">
-<script defer src="space.js?v=0d3fecd41ebf"></script><script defer src="gravity.js?v=0d3fecd41ebf"></script><script defer src="atlas.js?v=0d3fecd41ebf"></script><script defer src="dynamics.js?v=0d3fecd41ebf"></script><script defer src="realms.js?v=0d3fecd41ebf"></script><script defer src="planet-gl.js?v=0d3fecd41ebf"></script><script defer src="light.js?v=0d3fecd41ebf"></script><script defer src="nova.js?v=0d3fecd41ebf"></script><script defer src="journal.js?v=0d3fecd41ebf"></script><script defer src="evidence.js?v=0d3fecd41ebf"></script><script defer src="pulse.js?v=0d3fecd41ebf"></script><script defer src="display.js?v=0d3fecd41ebf"></script><script defer src="capture.js?v=0d3fecd41ebf"></script><script defer src="app.js?v=0d3fecd41ebf"></script><script defer src="glass.js?v=0d3fecd41ebf"></script>
+<script defer src="space.js?v=8b1d32bcf9ff"></script><script defer src="gravity.js?v=8b1d32bcf9ff"></script><script defer src="atlas.js?v=8b1d32bcf9ff"></script><script defer src="halo.js?v=8b1d32bcf9ff"></script><script defer src="dynamics.js?v=8b1d32bcf9ff"></script><script defer src="halo-view.js?v=8b1d32bcf9ff"></script><script defer src="realms.js?v=8b1d32bcf9ff"></script><script defer src="planet-gl.js?v=8b1d32bcf9ff"></script><script defer src="light.js?v=8b1d32bcf9ff"></script><script defer src="nova.js?v=8b1d32bcf9ff"></script><script defer src="journal.js?v=8b1d32bcf9ff"></script><script defer src="evidence.js?v=8b1d32bcf9ff"></script><script defer src="pulse.js?v=8b1d32bcf9ff"></script><script defer src="display.js?v=8b1d32bcf9ff"></script><script defer src="capture.js?v=8b1d32bcf9ff"></script><script defer src="app.js?v=8b1d32bcf9ff"></script><script defer src="glass.js?v=8b1d32bcf9ff"></script>
 </head>
 <body>
 <main id="stage">
@@ -43,10 +43,12 @@
  <button data-world="galaxies" data-i="spiral" title="Galaxies and aftermath" aria-label="Galaxies"><span>Galaxies</span></button>
  <button data-world="universes" data-i="bubbles" title="Speculative universes" aria-label="Universes"><span>Universes</span></button>
  <button data-world="jets" data-i="jets" title="Black hole jets and star formation" aria-label="Black holes, jets and stars"><span>Black holes</span></button>
+ <button data-world="darkmatter" data-i="halo" title="Dark matter halo and gravitational lensing" aria-label="Dark matter halo"><span>Dark matter</span></button>
 </nav>
 <section id="phaseInfo" class="newOnly" aria-label="Scene information">
  <button id="report" title="Open research notes"><span id="realmTitle"></span><span id="phaseName"></span><span data-i="info"></span></button>
  <span id="basis"></span>
+ <div id="haloScale" class="haloOnly"><i></i><span></span></div>
 </section>
 <section id="objectCard" class="glass" hidden aria-label="Followed object">
  <button id="exitObject" class="icon close" data-i="x" aria-label="Leave object"></button>
@@ -100,6 +102,8 @@
   <button class="futureOnly glass chip" id="cruise" data-i="fly" aria-pressed="false"><span id="tourName">Flyby tour</span></button>
   <button class="newOnly glass chip" id="newLabels" aria-pressed="true">Labels <span class="switch"></span></button>
   <button class="newOnly glass chip" id="lensing" hidden aria-pressed="true">Lensing <span class="switch"></span></button>
+  <button class="haloOnly glass chip" id="haloMenu" aria-expanded="false" aria-controls="haloPanel" data-i="layers">Halo</button>
+  <div id="reveal" class="haloOnly" role="group" aria-label="What is shown"><span id="seeSky">Telescope</span><input id="revealRange" type="range" min="0" max="1" step="0.02" value="0.72" aria-label="Blend from telescope view to dark matter map"><span id="seeMass">Dark matter</span></div>
   <button class="newOnly glass chip" id="vectors" aria-pressed="false">Forces <span class="switch"></span></button>
   <span class="futureOnly" id="instructions"></span>
   <button class="futureOnly glass chip" id="annotate" aria-pressed="true">Labels <span class="switch"></span></button>
@@ -153,14 +157,24 @@
   <div id="resultLinks" hidden><a id="savePhoto">Download PNG</a><button id="sharePhoto" hidden>Share</button></div>
  </div>
 </section>
+<section class="floating menu" id="haloPanel" hidden aria-labelledby="haloTitle">
+ <div class="menuHeading"><h2 id="haloTitle">Shape the halo</h2><button class="icon close" data-close data-i="x" aria-label="Close halo controls"></button></div>
+ <div class="haloField"><label for="haloMass">Mass</label><output id="haloMassText" for="haloMass"></output></div>
+ <input class="labInput" id="haloMass" type="range" min="14" max="15.5" step="0.01" value="15.2">
+ <div class="haloField"><label for="haloConc">Concentration</label><output id="haloConcText" for="haloConc"></output></div>
+ <input class="labInput" id="haloConc" type="range" min="3" max="12" step="0.1" value="7">
+ <dl id="haloFacts"><div><dt>Radius</dt><dd id="haloRadius"></dd></div><div><dt>Einstein ring</dt><dd id="haloRing"></dd></div><div><dt>Clock</dt><dd id="haloClock"></dd></div><div><dt>Group mass left</dt><dd id="haloGroup"></dd></div></dl>
+ <button id="haloReset" class="lineAction">Restore defaults</button>
+ <button id="haloNotes" class="lineAction">How this is calculated</button>
+</section>
 <section class="floating menu" id="settings" hidden>
  <div class="menuHeading"><h2>Scene settings</h2><button class="icon close" data-close data-i="x" aria-label="Close settings"></button></div>
  <section id="glassGuide" hidden aria-label="Glass HTML Studio">
   <div class="glassTitle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6ZM14 3v6h6M9 13l-2 2 2 2m6-4 2 2-2 2m-2-5-2 6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Glass HTML Studio</strong></div>
   <p>For offline viewing and native haptics, save to Files. In Glass, tap <b>+ → Import HTML files</b> and select the download.</p>
   <p>In <b>Document settings</b>, enable <b>Allow JavaScript</b> and <b>Allow impact haptics</b> if available. Tap <b>Done → Run</b>. Leave Network offline.</p>
-  <button type="button" id="prepareGlass" class="playerFile" data-sha256="0d3fecd41ebfefd8aac31e55a984da407b32e04c0bc0d200fe31230592165054">Prepare offline file</button>
-  <a hidden id="downloadGlass" class="playerFile" href="Incursion-Glass.txt?v=0d3fecd41ebf" download="Incursion-Glass-Cinema.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 15v4h16v-4M12 3v11m-4-4 4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Glass</a>
+  <button type="button" id="prepareGlass" class="playerFile" data-sha256="8b1d32bcf9ffcd39f9494263a20cf16fa8166f34e453ec3dc878cb8271bcf776">Prepare offline file</button>
+  <a hidden id="downloadGlass" class="playerFile" href="Incursion-Glass.txt?v=8b1d32bcf9ff" download="Incursion-Glass-Cinema.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 15v4h16v-4M12 3v11m-4-4 4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Glass</a>
   <button type="button" id="shareGlass" hidden>Share file</button>
   <small id="glassProgress" role="status">One HTML file with all five audio clips</small>
  </section>
@@ -207,7 +221,7 @@
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="menuHeading"><h2 id="guideTitle">Inside the collision</h2><button class="icon close" id="guideClose" data-i="x" aria-label="Close guide"></button></div>
 <div class="guidebody">
-<p>Choose a scale on the left. Select a phase on the timeline, then press Play. Drag or pinch to explore. Select a name to follow an object, or open Objects to find it. The scene title opens the science notes.</p>
+<p>Choose a scale on the left, from planets to the dark matter around a galaxy cluster. Select a phase on the timeline, then press Play. Drag or pinch to explore. Select a name to follow an object, or open Objects to find it. The scene title opens the science notes.</p>
 <h3>Why Incursion?</h3>
 <p>The idea of colliding universes in <em>Avengers: Doomsday</em> inspired a question. If three planets can meet in one view, what changes when we pull back to the galaxies around them? Start with the ocean, then compare the tidal tails of two spirals. Gravity stretches both, but stars usually pass one another while planetary surfaces can strike.</p>
 <p><strong>Read the evidence.</strong> Telescope data compares published measurements. The paths and artwork are simulations and illustrations. No collision between universes has been confirmed. Its scene is a thought experiment.</p>
@@ -216,6 +230,7 @@
 <p>On iPhone or iPad open <strong>Document Settings → Test vibration</strong> in a haptics-enabled Glass build. A compatible iPhone or supported game controller can play the effects. A visual pulse keeps the timing visible when vibration is unavailable.</p>
 <h3>Three worlds, two impacts</h3><p>Choose <strong>Planets</strong> and <strong>Ocean skim</strong> to follow the tide. The three worlds attract each other until contact. Forces shows the direction of net attraction, with lengths compressed. The accelerated close-up illustrates waves, crust loss, debris and a possible moon. A direct collision of three planets is an extreme invented case.</p>
 <h3>Jets and new stars</h3><p>Choose <strong>Black holes → Accretion</strong> and switch Lensing off and on to see how the far side of the disk appears above and below the shadow. Open the scene title to compare sizes with M87* or visit a black hole merger. Choose <strong>Orbit</strong> to follow stripped material into a hot disk. Watch two jets transfer energy to nearby gas. The camera eventually reveals the pre-existing host galaxy.</p>
+<h3>See the invisible halo</h3><p>Choose <strong>Dark matter</strong> for the halo around a galaxy cluster. Dark matter gives off no light, so the glow is a map of mass. Slide toward <strong>Telescope</strong> to see only the galaxies and the arcs of light bent by that mass. Switch <strong>Lensing</strong> off to see the same sky without the bending. Open <strong>Halo</strong> to change the mass and concentration, or press Play to follow a group of galaxies as it falls in and leaves a stream. Tap any subhalo to follow it.</p>
 <h3>Beyond galaxies</h3><p><strong>Universes</strong> is speculative. Each domain contains ten model galaxies. The three expanding boundaries, adopted attraction and drag illustrate one fictional scenario. There is no established inter-universe force law.</p>
 <h3>Hear the measurements</h3><p>Use the speaker button for data from space missions and observatories. In Scene settings, turn on impact haptics separately from sound. Choose a pattern and tap Test impact or Play 6 effects. The waveform shows the relative strength of each programmed note. Previews pause the scene. In Glass HTML Studio, enable JavaScript for this document and leave the network offline. For physical feedback on an iPhone, use a Glass build with Allow impact haptics switched on in Document settings. Other builds show a visual pulse. Vibration is available only when a player or browser provides haptic output. The sound illustrates each event. Sound cannot travel through empty space.</p>
 <h3>The next three billion years</h3>

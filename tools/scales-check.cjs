@@ -1,8 +1,8 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const js=name=>fs.readFileSync('docs/'+name+'.js','utf8');
-const code=['space','gravity','atlas','dynamics','realms','light','nova','journal','evidence','pulse'].map(js).join('\n');
-const {Realms:R,FieldGuide:F,Laboratory:L,len,add,mul,sub,dot,impactTimes,Atlas,createPulse}=new vm.Script(code+'\n;({Realms,FieldGuide,Laboratory,len,add,mul,sub,dot,impactTimes,Atlas,createPulse})').runInNewContext();
+const code=['space','gravity','atlas','halo','dynamics','halo-view','realms','light','nova','journal','evidence','pulse'].map(js).join('\n');
+const {Realms:R,FieldGuide:F,Laboratory:L,len,add,mul,sub,dot,impactTimes,Atlas,createPulse,Halo:H}=new vm.Script(code+'\n;({Realms,FieldGuide,Laboratory,len,add,mul,sub,dot,impactTimes,Atlas,createPulse,Halo})').runInNewContext();
 const near=(x,y,epsilon=1e-8)=>assert.ok(Math.abs(x-y)<epsilon,x+' vs '+y);
 const sum=a=>a.reduce((x,y)=>add(x,y),[0,0,0]);
 const contacts=R.impacts;
@@ -27,8 +27,37 @@ assert.equal(R.universes(.44).gals.length,30);
 near(len(R.jets(.36).axis),1);
 const S=L.samples;
 near(S.planets.read(3)[1],8);near(S.planets.read(12)[1],.125);
+near(S.darkmatter.read(15.2)[1],34.65,.1);
 near(S.jets.read(230)[1],154242,.6);
 assert.ok(S.universes.read(37)[1]>0&&S.universes.read(38)[1]<0);
+// The dark matter halo: profile, lens equation, scalings and the infalling orbit.
+for(const c of [3,7,12]){
+ near(H.enclosed(1,c),1);
+ for(const x of [.2,.9,1.6]){let m=0;for(let i=0;i<4000;i++){const q=x*(i+.5)/4000;m+=q*q*c**3/(H.mu(c)*q*c*(1+q*c)**2)*x/4000}near(m,H.enclosed(x,c),1e-4)}
+}
+for(const x of [.05,.4,3,40]){
+ // Projected mass from a line-of-sight integral of the same density.
+ let total=0;for(let i=0;i<400;i++){const R=x*(i+.5)/400;let s=0;for(let j=0;j<500;j++){const u=(j+.5)/500*Math.PI/2,z=R*Math.tan(u),r=Math.hypot(R,z);s+=R/Math.cos(u)**2/(r*(1+r)**2)}total+=R*s*Math.PI/1000*x/400}
+ near(H.proj(x)/total,1,.01)
+}
+const halo=H.physics();
+near(halo.K*H.bend(halo.ring,7),halo.ring**2,1e-9);near(halo.arcsec,34.65,.1);near(halo.lightYears/6.95e6,1,.01);
+near(H.physics(14.2).r200/halo.r200,10**(-1/3),1e-9);
+assert.ok(H.physics(14.5).arcsec<halo.arcsec&&H.physics(15.2,3).arcsec<halo.arcsec);
+near(H.span*H.gyr,5.36,.03);
+const marks=R.scenarios.darkmatter.phases.map(p=>p[1]);
+for(const c of [3,5,7,9,12]){
+ const path=H.orbit(c);
+ assert.equal(path[0].m,H.group.mass);
+ for(let i=1;i<path.length;i++)assert.ok(path[i].m<=path[i-1].m&&path[i].m>0);
+ const near1=path.reduce((k,b,i)=>i<400&&b.r<path[k].r?i:k,0),far=path.reduce((k,b,i)=>i>near1&&b.r>path[k].r?i:k,near1);
+ near(near1/H.steps,marks[1],.015);
+ if(c===7){near(far/H.steps,marks[3],.015);near(path[near1].r,.187,.01);assert.ok(path[far].r>1&&path.at(-1).m<path[0].m/2)}
+}
+const debris=H.stream(7);
+assert.equal(debris.data.length,debris.rows*debris.count*3);
+assert.ok(debris.data.every(Number.isFinite)&&debris.born.every(t=>t>0&&t<=1));
+assert.equal(debris.data.join(),H.stream(7).data.join());
 let count=0;
 for(const [scale,data] of Object.entries(R.scenarios)){
  assert.equal(F.pages[scale].length,data.phases.length);
@@ -72,7 +101,7 @@ for(const name of ['app','worker'])new vm.Script(js(name));
 const html=fs.readFileSync('docs/index.html','utf8');
 const ids=[...html.matchAll(/ id="(.+?)"/g)].map(v=>v[1]);assert.equal(ids.length,new Set(ids).size);
 for(const ref of html.matchAll(/<script defer src="(.+?)"/g))assert.ok(fs.existsSync('docs/'+ref[1].split('?')[0]));
-console.log('Verified '+R.history.length+' integration frames, 2 inelastic contacts, '+count+' camera projections, 15 object links, 3 science comparisons and 5 local audio clips.');
+console.log('Verified '+R.history.length+' integration frames, 2 inelastic contacts, '+count+' camera projections, 30 object links, 4 science comparisons, the halo lens and orbit and 5 local audio clips.');
 // User-gesture gating, one cue per forward crossing and the non-vibrating branch.
 for(const supported of [true,false]){
  const elements=new Map(),pulses=[],vibrations=[];

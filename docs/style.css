@@ -403,8 +403,8 @@ dialog::backdrop{background:#02050b8f;backdrop-filter:blur(6px)}dialog .menuHead
 #scales button{border:1px solid transparent;border-radius:17px;justify-content:flex-start;padding:0 16px 0 11px;min-height:47px;gap:12px;color:#e1e6f3;font-size:.87rem}
 #scales svg{width:22px;height:22px;stroke-width:1.45}
 #scales [aria-pressed=true]{background:linear-gradient(115deg,#f8d0a52d,#ffe0bc0d);color:#ffdaab;border-color:#fbd9b941;box-shadow:inset 0 1px 1px #fff2}
-#scales button:last-child{margin-top:4px}
-#scales button:last-child:before{content:"";position:absolute;left:9px;right:9px;top:-5px;height:1px;background:#e2edff21}
+#scales [data-world=jets]{margin-top:4px}
+#scales [data-world=jets]:before{content:"";position:absolute;left:9px;right:9px;top:-5px;height:1px;background:#e2edff21}
 .tight #scales{display:none}
 #phaseInfo{position:absolute;left:var(--edge);top:calc(var(--top) + 81px);text-shadow:0 2px 12px #000}
 #report{justify-content:flex-start;min-height:36px;gap:11px;border-radius:9px;text-shadow:0 2px 8px #030712}
@@ -725,8 +725,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
  header{height:34px}
  .brand img{height:26px;width:26px}
  #scales{top:46px;transform:none;display:grid;grid-template-columns:1fr 1fr;border-radius:16px;gap:3px;max-height:calc(100% - 109px);overflow:auto}
- #scales button,#scales button:last-child{padding:0;justify-content:center;margin:0;width:34px;height:31px;min-height:31px}
- #scales button:last-child:before,#scales span,#basis,.encounter #basis,#hint{display:none}
+ #scales button,#scales [data-world=jets]{padding:0;justify-content:center;margin:0;width:34px;height:31px;min-height:31px}
+ #scales [data-world=jets]:before,#scales span,#basis,.encounter #basis,#hint{display:none}
  #scales button svg{width:19px;height:19px}
  #phaseInfo{top:44px;left:101px}
  #transport{min-height:47px;padding:2px 8px}
@@ -795,3 +795,43 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 .lensActions button{border-radius:22px;min-height:44px;flex:auto;padding:0 11px;background:#ffc68515;border:1px solid #ffd19761;color:#ffe0b5;font-size:.85rem}
 .lensActions button:hover,.lensActions button:focus-visible{background:#ffc68530}
 #massM87{height:44px}
+
+/* Dark matter halo */
+#stage:not(.halo) .haloOnly{display:none!important}
+.halo #hint{display:none}
+#reveal{display:flex;align-items:center;gap:13px;flex:1;max-width:29rem;margin-left:auto;margin-right:min(6vw,90px);font-size:.85rem;color:#dce5f1;text-shadow:0 1px 6px #000;pointer-events:auto;white-space:nowrap}
+#reveal input{flex:1;width:0;min-width:60px;height:44px;margin:0;cursor:pointer;accent-color:#ffcb91}
+#haloScale{margin-top:9px;font-size:.78rem;color:#dce5f1}
+#haloScale i{display:block;height:6px;border:1.5px solid #e9f0fb;border-top:0;margin-bottom:4px}
+#haloPanel{left:var(--edge);bottom:calc(var(--bottom) + 171px);z-index:4}
+.haloField{display:flex;justify-content:space-between;gap:12px;font-size:.94rem;margin-top:10px}
+.menu .haloField label{display:block;min-height:0;border:0;cursor:default}
+.haloField output{color:#ffdfb0;font-variant-numeric:tabular-nums}
+#haloPanel .labInput{height:38px;appearance:auto;-webkit-appearance:auto}
+#haloFacts{margin:8px 0 10px;font-size:.88rem}
+#haloFacts div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #ebf3ff19}
+#haloFacts dt{color:#b6c5dc}#haloFacts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:1180px){#reveal{margin-right:0;gap:8px}}
+@media(max-height:780px) and (min-width:761px){#haloScale{position:absolute;left:18rem;top:1.95rem;margin:0;white-space:nowrap}}
+@media(max-width:760px){
+ .halo .row{flex-wrap:wrap}
+ #reveal{order:-1;flex:1 0 100%;max-width:none;margin:0;font-size:.8rem}
+ #reveal input{height:36px}
+ .halo .chip svg{display:none}
+ #haloPanel{bottom:calc(var(--bottom) + 186px)}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #haloPanel{bottom:calc(var(--bottom) + 58px);max-height:calc(100% - 116px)}
+ #haloScale{display:none}
+ #reveal{font-size:.72rem;order:0;flex:1 1 120px}
+ .halo .row{flex-wrap:nowrap}
+ #reveal input{height:32px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .halo #objectCard{bottom:calc(var(--bottom) + 233px);width:calc(100% - var(--edge)*2 - 52px);right:auto}
+}
+@media(max-height:730px) and (orientation:portrait){
+ #haloScale{position:absolute;left:11rem;top:1.65rem;margin:0;white-space:nowrap}
+ .halo #scales{top:46%}
+}
+@media(max-width:900px){.halo .chip svg{display:none}}
