@@ -31,6 +31,8 @@ function impactScore(s){
   add(.33,'launch');add(.504,'gas');add(.602,'cloud');add(.79,'stars')
  }else if(type==='universes'){
   add(.46,'flash');add(.518,'approach');add(.59,'mix');add(.7,'approach');add(.774,'tail')
+ }else if(type==='darkmatter'){
+  // Collisionless matter passes through without a contact to mark.
  }else if(type==='future'){
   add(.065,'tide');add(.146,'tail');add(.228,'approach');add(Atlas.when(3),'cloud');
   if(s.target===17)add(Atlas.when(8.046),'shell');
