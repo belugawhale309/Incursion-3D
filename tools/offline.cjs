@@ -8,7 +8,7 @@ const art=s=>uri('art/'+s+'.webp');
 const packed=Object.fromEntries(['ion','ember','ocean','veil','ridge','gas','desert','ice','basalt','magma'].map(n=>[n,art(n)]));
 const css=read('style.css').replaceAll(/url\(art\/(\w+)\.webp\)/g,(_,img)=>'url('+art(img)+')');
 const clean=name=>read(name).replace(/\?v=[0-9a-f]{12}(?=["'])/g,'');
-const core=['space','gravity','atlas','dynamics','realms','planet-gl','light','nova','capture'].map(n=>read(n+'.js')).join('\n');
+const core=['space','gravity','atlas','halo','dynamics','halo-view','realms','planet-gl','light','nova','capture'].map(n=>read(n+'.js')).join('\n');
 // Decode bytes directly. No URL requests, even on a custom-scheme origin.
 function unpack(data){
  const s=atob(data.slice(data.indexOf(',')+1)),bytes=new Uint8Array(s.length);

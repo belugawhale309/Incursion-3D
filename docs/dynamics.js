@@ -5,7 +5,9 @@ const Realms=(()=>{
  const scenarios={
   planets:{title:'Three worlds',start:.365,phases:[['Approach',0],['Tidal rise',.31],['First impact',.42],['Second impact',.66],['Aftermath',1]],shots:['Orbit','Ocean skim','Flyby','Debris'],events:[.42,.66],length:42,ids:[30,31,32,33,34]},
   universes:{title:'Bubble universes',start:.385,phases:[['Approach',0],['Overlap',.376],['Shock front',.528],['Mixing',.71],['Aftermath',1]],shots:['Orbit','Boundary','Flyby','Deep field'],events:[.376,.528,.71],length:52,ids:[40,41,42,43,44]},
-  jets:{title:'Black holes',start:.49,phases:[['Infall',0],['Disruption',.19],['Twin jets',.43],['Star birth',.73],['Host galaxy',1]],shots:['Orbit','Accretion','Flyby','Nursery'],events:[.19,.43,.73],length:46,ids:[50,51,52,53,54]}
+  jets:{title:'Black holes',start:.49,phases:[['Infall',0],['Disruption',.19],['Twin jets',.43],['Star birth',.73],['Host galaxy',1]],shots:['Orbit','Accretion','Flyby','Nursery'],events:[.19,.43,.73],length:46,ids:[50,51,52,53,54]},
+  // Dark matter passes through itself, so this scene has no impact and no haptic event.
+  darkmatter:{title:'Dark matter halo',start:.42,phases:[['Infall',0],['Close pass',.21],['Tidal stream',.42],['Splashback',.62],['Falling back',1]],shots:['Whole halo','Lensing arcs','Flyby','Stream'],events:[],length:58,ids:[60,61,62,63,64,65,66,67,68,69,70,71,72,73,74]}
  };
  function accelerate(a,g=1,soft=.02){
   a.forEach(b=>b.force=[0,0,0]);
@@ -135,8 +137,9 @@ const Realms=(()=>{
   list.push(item(54,mul(axis,-5.24),1.42,t<.699?'Molecular gas':'Young cluster','#ffb6da'));
   return {center:origin,focus:origin,list,range:22+40*galaxy,axis,feed,galaxy}
  }
- function construct(o){return ({universes,jets,planets})[o.scale](o.time)}
+ function construct(o){return o.scale==='darkmatter'?Halo.frame(o.time,o):({universes,jets,planets})[o.scale](o.time)}
  function camera(f,o,w,h){
+  if(o.scale==='darkmatter')return Halo.camera(f,o,w,h);
   const t=o.time,shot=o.shot||0,ship=shot===2,planet=o.scale==='planets',jet=o.scale==='jets';
   let focus=f.focus,range=f.range,yaw=o.yaw,pitch=o.pitch;
   let aspect=w/h,portrait=clamp((1.13-aspect)/.62);

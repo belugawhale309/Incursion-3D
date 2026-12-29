@@ -256,8 +256,21 @@ function createRealms({sky,volume,field,renderPlanet,rocks,blackHole,star,scatte
    c.beginPath();c.moveTo(0,0);c.lineTo(L,0);c.stroke();c.beginPath();c.moveTo(L+8,0);c.lineTo(L-5,-6);c.lineTo(L-5,6);c.fill();c.restore();
   }c.restore()
  }
+ // Largest marker last, so small subhalos in front of the core stay selectable.
+ let haloView;
+ function halo(c,v,o,f){
+  if(!haloView)haloView=createHaloView();
+  renderPlanet.gpu=haloView(c,f,v,o);
+  const targets=[];
+  for(const b of f.list){
+   const p=v.project(b.pos);if(p.z<.3||p.x<0||p.y<0||p.x>v.w||p.y>v.h)continue;
+   targets.push({...p,id:b.id,r:clamp(b.r*p.k*.45,10*v.h/900,v.w*.07),name:b.name,col:b.col})
+  }
+  return {targets:targets.sort((a,b)=>a.r-b.r),ratios:null}
+ }
  return function draw(c,o){
   const {width:w,height:h}=c.band||c.canvas,f=Realms.construct(o),v=Realms.camera(f,o,w,h),targets=[];
+  if(o.scale==='darkmatter')return halo(c,v,o,f);
   c.globalCompositeOperation='source-over';c.globalAlpha=1;sky(c,v);
   if(o.scale==='planets')collision(c,v,o,f);else if(o.scale==='universes')island(c,v,o,f);else jets(c,v,o,f);
   if(o.vectors&&o.scale!=='jets')arrows(c,v,f);
