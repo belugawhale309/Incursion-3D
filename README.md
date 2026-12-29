@@ -1,8 +1,84 @@
 # Incursion 3D
 
-[Explore in your browser](https://belugawhale309.github.io/Incursion-3D/) · [Download the offline HTML](https://github.com/belugawhale309/Incursion-3D/raw/refs/heads/main/Incursion-Glass-Cinema.html) · [Glass HTML Studio for iPhone and iPad](https://apps.apple.com/app/id6843589107)
+**[Play Incursion in your browser](https://belugawhale309.github.io/Incursion-3D/index.html)** · **[Test impact feedback](https://belugawhale309.github.io/Incursion-3D/index.html?view=haptics)** · [Download the offline HTML](https://github.com/belugawhale309/Incursion-3D/raw/refs/heads/main/Incursion-Glass-Cinema.html) · [Glass HTML Studio on the App Store](https://apps.apple.com/in/app/glass-html-studio/id6843589107)
 
-![Two spiral galaxies approaching each other in the Incursion simulation](docs/art/opening.webp)
+**If the universe is expanding, how can two galaxies collide?** Watch the blue and amber spirals below. Their centers draw closer even as some of their stars travel farther apart. The key is which distance you measure.
+
+[![Animated simulation of three planets striking, spiral galaxies stretching into tidal tails, speculative bubble universes overlapping and two black holes merging](previews/incursion.gif)](previews/incursion.gif)
+
+These silent loops come from the Incursion renderer. Each panel compresses a different timescale. Open an interactive scene and press **Play** for camera controls, optional sound and impact feedback.
+
+| Interactive scene | What to watch | Larger preview |
+| --- | --- | --- |
+| [Planets](https://belugawhale309.github.io/Incursion-3D/index.html?view=planets) | The first impact leaves a molten world in the path of a third planet. | [Planet GIF](previews/planets.gif) |
+| [Galaxies](https://belugawhale309.github.io/Incursion-3D/index.html?view=tides) | Follow the blue spiral’s outer stars as they stretch into a tidal tail. Use **Approach** to start before the close pass. | [Galaxy GIF](previews/galaxies.gif) |
+| [Universes](https://belugawhale309.github.io/Incursion-3D/index.html?view=universes) | Three imagined bubbles overlap in a speculative experiment. | [Universe GIF](previews/universes.gif) |
+| [Black holes](https://belugawhale309.github.io/Incursion-3D/index.html?view=binary) | Two black holes spiral together. Circles mark the outgoing gravitational waves. | [Black hole GIF](previews/binary.gif) |
+
+[Why collisions happen](#why-collisions-happen-in-an-expanding-universe) · [Enable haptics](#feel-an-impact) · [Set up Glass](#run-in-glass-html-studio) · [Watch in 4K or 8K](#high-resolution-viewing) · [Check the evidence](#what-can-we-actually-observe)
+
+## Why collisions happen in an expanding universe
+
+The [Big Bang model](https://science.nasa.gov/mission/webb/big-bang-q-and-a/) describes a universe that was once much hotter and denser. Space has expanded everywhere since then. There is no central blast site from which planets and galaxies fly outward.
+
+Imagine measuring two distances over time. One stretches from our group of galaxies to a distant group. The other runs from the Milky Way to our neighbor Andromeda. **On large scales, distances between unbound groups grow on average. Within our Local Group, Andromeda is approaching us.** Gravity gives galaxies motion of their own, and their sideways motion matters too. [Hubble and Gaia measurements](https://science.nasa.gov/missions/hubble/apocalypse-when-hubble-casts-doubt-on-certainty-of-galactic-collision/) leave open the possibility of a close pass without a merger.
+
+What happens next depends on the system.
+
+- **Planets** stay in orbit around their star because gravity binds the system. In a young planetary system, repeated gravitational tugs can change those orbits. If two worlds reach the same crossing point together, they can strike. A giant impact with early Earth is the leading explanation for [the Moon’s formation](https://science.nasa.gov/moon/formation/).
+- **Galaxies** pull more strongly on each other’s near sides than on their far sides. That difference can draw out streams of stars. Gas clouds can collide and compress, while individual stars usually pass each other by. As stars and dark matter take up energy from the galaxies’ orbital motion, the two cores can settle together. [Compare the same encounter with and without tidal forces on the stars](https://belugawhale309.github.io/Incursion-3D/index.html?view=compare).
+- **Black holes** in a close pair radiate energy and angular momentum as gravitational waves. Their orbit shrinks and speeds up. [LIGO detected this rising signal in GW150914](https://ligo.org/detections/gw150914/). The expanding circles in the animation make that signal visible.
+- **Universes** are a different question. Expansion describes distances *within* our universe. It gives us no measured distance or closing speed to another universe. Some theories suggest that expanding bubbles could meet. [A search of the cosmic microwave background](https://arxiv.org/abs/1012.1995) found no compelling evidence for such a collision. This scene asks “what if?”
+
+Incursion models selected encounters at local scales. It does not simulate the expansion history of the cosmos or predict the fate of the Milky Way.
+
+## Feel an impact
+
+1. Open the [HTML haptics test](https://belugawhale309.github.io/Incursion-3D/index.html?view=haptics). The link opens **Scene settings**. A GIF cannot play sound or trigger vibration.
+2. Turn on **Impact haptics** if offered. Choose **Intensity → Cinema**, select **Ice fracture** and tap **Test impact**. Try **Play 6 effects** to compare patterns. If you see **Visual impact pulse** or **Impact notice**, turn that on and select **Test cue** for a light or text signal.
+3. Close settings and press **Play**. The speaker button controls sound separately. Try the first collision with sound off to feel the timing of the fracture.
+
+| Device | How to watch and feel the scene |
+| --- | --- |
+| Android phone | Start with the browser test above. Physical vibration needs a motor, a browser that supports the [Vibration API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate) and device settings that allow it. |
+| iPhone or iPad | Safari can show the visual cue. For physical feedback, [run the local HTML in Glass](#run-in-glass-html-studio) with a supported iPhone or compatible haptic controller. Check for **Allow impact haptics** in your installed build. |
+| Laptop or desktop | Use the browser, drag to rotate, scroll to zoom and press **Space** to play or pause. Expect sound and a visual or text cue. The web player has no trackpad or gamepad rumble control. |
+| TV | For physical feedback, run Incursion on a phone that passes the impact test, mirror its screen to the TV and keep the phone in hand. The phone vibrates. For the sharpest picture, use [a computer and an 8K display](#high-resolution-viewing). Mirroring can introduce delay and reduce resolution. |
+
+## Why use Glass HTML Studio?
+
+The web app is free and works independently. On iPhone and iPad, Glass lets you keep the whole experience in a single local HTML document, review its source and run it with networking off. A haptics-enabled build adds something a normal Safari page cannot request directly, Apple’s [Core Haptics](https://developer.apple.com/documentation/corehaptics/preparing-your-app-to-play-haptics). The page asks Glass for a named effect. Glass checks permission and hardware support before playing it.
+
+Try switching off the sound. A sharp tap can mark the instant the ice fractures. A longer rumble can trace the following shock. These cues help you locate an event while the camera is moving or your attention is on a different part of the screen. The patterns encode event timing and character. They do not measure the strength of a cosmic collision.
+
+## Run in Glass HTML Studio
+
+1. Open [the Glass download view](https://belugawhale309.github.io/Incursion-3D/?view=glass). In **Scene settings** select **Prepare offline file** and wait for the integrity check. Select **Download for Glass** and save **Incursion-Glass-Cinema.html** in Files. If you already have the supplied HTML document, go straight to step 2.
+2. In [Glass HTML Studio](https://apps.apple.com/in/app/glass-html-studio/id6843589107) tap **+ → Import HTML files** and select **Incursion-Glass-Cinema.html**.
+3. Tap the sliders in the document toolbar. Turn on **Allow JavaScript** for the imported document. If available, enable **Allow impact haptics** and use **Test vibration** to check the device. Leave **Network** on **Offline** and **Allow reminders** off. Tap **Done** and **Run** in Preview.
+4. For a compatible iPhone with the updated Glass build, select **Scene settings → Impact haptics** and choose **Intensity → Cinema**. Use **Test impact** or **Play 6 effects**, then tap Play to watch the scene. The speaker turns space audio on separately. If the document has no vibration permission or the app lacks the native bridge, select **Visual impact pulse → Test cue**.
+
+The offline document contains its own renderer, images, research notes and five sound clips. No connection is needed for playback. Opening a reference can take you to an external site. For the camera, use **Auto** on phones. On embedded displays that do not offer sharing or saving images, use Safari for PNG downloads. If your copy of Glass lacks the haptics switch, the document can still play with visual cues. Native feedback requires the updated Glass build.
+
+## High-resolution viewing
+
+**8K UHD means 7,680 × 4,320 pixels, about 33.2 million pixels per frame.** For live 8K, connect a capable computer to an 8K television or monitor. Set the computer’s display output to 7,680 × 4,320, use a port and cable that carry that signal, then open the 8K link below in full screen. A 4K panel displays up to 3,840 × 2,160 pixels.
+
+Open **Display and resolution** with the monitor button or through **Scene settings**. The number beside **Scene pixels** is the current render size. The browser scales the picture to the space available. The panel resolution, browser, graphics hardware and video connection determine how much detail you see.
+
+| Device | Recommended setting | What to expect |
+| --- | --- | --- |
+| Phone or tablet | **Auto** | Matches the screen density up to about 4.1 million pixels. Pinch to zoom and drag to rotate. Let go and pause for a sharper frame. |
+| 4K LED or OLED TV | [Open 4K TV mode](https://belugawhale309.github.io/Incursion-3D/index.html?tv=1&display=4k) | Larger controls, remote navigation and a 3,840 × 2,160 target at 16:9. |
+| Computer driving an 8K display | [Open 8K TV mode](https://belugawhale309.github.io/Incursion-3D/index.html?tv=1&display=8k) | Up to 7,680 × 4,320 at 16:9. Use full screen and check the pixel count in Display. |
+
+Use **Adaptive playback** for smoother movement. The renderer measures the time it takes to draw each frame, adjusts the size during movement and restores the selected resolution when the scene settles. On fast hardware, turn this off to keep the selected resolution during playback. Camera gestures still use a quick preview. If the device struggles, select HD or re-enable adaptive playback. Phones, tablets, recognized TV browsers and low-memory devices have a 4K live limit. If a canvas allocation fails, the app can retry at a lower resolution.
+
+In **TV mode**, use the remote arrows to move focus and OK to select. Choose **Rotate with remote**, turn with the arrows and press OK to return to the controls. The controls fade after a few seconds of playback. Press OK to reveal them. These controls need a browser that passes through the keys. If the TV browser cannot open the site, use a computer connected by HDMI, set the computer output to 3,840 × 2,160 and open the TV view in full screen. You can also use the offline HTML file on the computer.
+
+Pause and select **Save 8K** or **Save 4K**. Choose **Download** or **Share** where supported. The renderer recomputes a 16:9 landscape image without the interface. It works in horizontal strips to reduce peak memory. A phone can request the same 8K file even though its live view is smaller. On a portrait phone, rotate to landscape to preview the framing. Leave the tab open until the file is ready.
+
+The scene combines 3D geometry, procedural detail and texture maps at their original resolutions. The output uses standard dynamic range. Planet playback can use WebGL 2 where available. The software renderer handles stills and provides a fallback for devices without WebGL 2. The display readout adds **GPU** when a frame uses accelerated planet shading.
 
 ## Why make Incursion?
 
@@ -59,28 +135,6 @@ Open a scene title or **Evidence** to see its sources. **Telescope data** lets y
 
 Five short clips come from measurements or scientific sonifications. For example, the chirp uses frequency-shifted detector data from [GW150914](https://arxiv.org/abs/1602.03837). Its placement on the timeline is illustrative. See [audio sources, editing and licenses](AUDIO.md). The rendered images, synthetic textures and designed vibrations are explained below.
 
-## Why use Glass HTML Studio?
-
-The web app is free and works independently. On iPhone and iPad, Glass lets you keep the whole experience in a single local HTML document, review its source and run it with networking off. A haptics-enabled build adds something a normal Safari page cannot request directly, Apple’s [Core Haptics](https://developer.apple.com/documentation/corehaptics/preparing-your-app-to-play-haptics). The page asks Glass for a named effect. Glass checks permission and hardware support before playing it.
-
-Try switching off the sound. A sharp tap can mark the instant the ice fractures. A longer rumble can trace the following shock. These cues help you locate an event while the camera is moving or your attention is on a different part of the screen. The patterns encode event timing and character. They do not measure the strength of a cosmic collision.
-
-| Where you open it | What to expect |
-| --- | --- |
-| Browser | Interactive scenes, audio and a visual or text cue. Compatible browsers can offer vibration. |
-| Glass on a supported iPhone | Native effects after you enable them per document and inside Incursion. TestFlight feedback confirmed physical impacts during an iPhone collision sequence. |
-| Glass on iPad | The same local preview. Use a compatible haptic game controller for physical effects if available. Otherwise use the visual cue. |
-
-
-## Run in Glass HTML Studio
-
-1. Open [the Glass download view](https://belugawhale309.github.io/Incursion-3D/?view=glass). In **Scene settings** select **Prepare offline file** and wait for the integrity check. Select **Download for Glass** and save **Incursion-Glass-Cinema.html** in Files. If you already have the supplied HTML document, go straight to step 2.
-2. In [Glass HTML Studio](https://apps.apple.com/in/app/glass-html-studio/id6843589107) tap **+ → Import HTML files** and select **Incursion-Glass-Cinema.html**.
-3. Tap the sliders in the document toolbar. Turn on **Allow JavaScript** for the imported document. In the updated Glass build, also enable **Allow impact haptics**. Leave **Network** on **Offline** and **Allow reminders** off. Tap **Done** and **Run** in Preview.
-4. For a compatible iPhone with the updated Glass build, select **Scene settings → Impact haptics → Cinema**. Use **Test impact** or **Play 6 effects**, then tap Play to watch the scene. The speaker turns space audio on separately. If the document has no vibration permission or the app lacks the native bridge, select **Visual impact pulse → Test cue**.
-
-The offline document contains its own renderer, images, research notes and five sound clips. No connection is needed for playback. Opening a reference can take you to an external site. For the camera, use **Auto** on phones. On embedded displays that do not offer sharing or saving images, use Safari for PNG downloads. If your copy of Glass lacks the haptics switch, the document can still play with visual cues. Native feedback requires the updated Glass build.
-
 ## How to add feedback to an HTML game
 
 Incursion checks for the Glass bridge at runtime. The [timeline](docs/pulse.js) maps forward crossings to 28 named effects, with [timing and intensity data](apple/Incursion/Cues.json). Each row gives onset and duration in milliseconds, intensity and sharpness. A zero duration means a transient. Playback speed adjusts the timing. The player cancels old cues on interruption and avoids replaying missed impacts after a long frame. The meter visualizes the designed pattern.
@@ -123,24 +177,6 @@ A game could use a short cue when a wheel hits a kerb, a sharper hit on landing,
 
 A future Rust game could compile its game logic to [WebAssembly](https://rustwasm.github.io/docs/wasm-bindgen/) and send a collision event to JavaScript. That JavaScript could call the same bridge. This is a proposed integration. Incursion runs in JavaScript, and Glass does not run a native Rust executable inside an HTML document.
 
-
-## High-resolution viewing
-
-Open **Display and resolution** with the monitor button or through **Scene settings**. The number beside **Scene pixels** is the current render size. The browser scales the picture to the space available. The panel resolution, browser, graphics hardware and video connection determine how much detail you see.
-
-| Device | Recommended setting | What to expect |
-| --- | --- | --- |
-| Phone or tablet | **Auto** | Matches the screen density up to about 4.1 million pixels. Pinch to zoom and drag to rotate. Let go and pause for a sharper frame. |
-| 4K LED or OLED TV | `?tv=1&display=4k` | Larger controls, remote navigation and a 3,840 × 2,160 target at 16:9. |
-| Computer driving an 8K display | `?display=8k` | Up to 7,680 × 4,320 at 16:9. Use full screen and check the pixel count in Display. |
-
-Use **Adaptive playback** for smoother movement. The renderer measures the time it takes to draw each frame, adjusts the size during movement and restores the selected resolution when the scene settles. On fast hardware, turn this off to keep the selected resolution during playback. Camera gestures still use a quick preview. If the device struggles, select HD or re-enable adaptive playback. Phones, tablets, recognized TV browsers and low-memory devices have a 4K live limit. If a canvas allocation fails, the app can retry at a lower resolution.
-
-In **TV mode**, use the remote arrows to move focus and OK to select. Choose **Rotate with remote**, turn with the arrows and press OK to return to the controls. The controls fade after a few seconds of playback. Press OK to reveal them. These controls need a browser that passes through the keys. If the TV browser cannot open the site, use a computer connected by HDMI, set the computer output to 3,840 × 2,160 and open the TV view in full screen. You can also use the offline HTML file on the computer.
-
-Pause and select **Save 8K** or **Save 4K**. Choose **Download** or **Share** where supported. The renderer recomputes a 16:9 landscape image without the interface. It works in horizontal strips to reduce peak memory. A phone can request the same 8K file even though its live view is smaller. On a portrait phone, rotate to landscape to preview the framing. Leave the tab open until the file is ready.
-
-The scene combines 3D geometry, procedural detail and texture maps at their original resolutions. The output uses standard dynamic range. Planet playback can use WebGL 2 where available. The software renderer handles stills and provides a fallback for devices without WebGL 2. The display readout adds **GPU** when a frame uses accelerated planet shading.
 
 ## Run and explore
 
